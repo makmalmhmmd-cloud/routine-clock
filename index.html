@@ -44,7 +44,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",syst
 </head>
 <body>
 <style>
-main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.5vmin;padding:calc(3vmin + env(safe-area-inset-top)) calc(3.5vmin + env(safe-area-inset-right)) calc(3vmin + env(safe-area-inset-bottom)) calc(3.5vmin + env(safe-area-inset-left))}
+main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.5vmin;padding:calc(3vmin + env(safe-area-inset-top)) calc(3.5vmin + env(safe-area-inset-right)) calc(3vmin + env(safe-area-inset-bottom)) calc(3.5vmin + env(safe-area-inset-left))}
 .who{display:flex;align-items:center;gap:2.5vmin;min-width:0}
 #av{flex:none;width:min(13vmin,100px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#ffe9f1;border:max(4px,.7vmin) solid #fff;box-shadow:0 .8vmin 0 rgba(122,59,110,.18)}
 #av img,#av svg{width:100%;height:100%;object-fit:cover;display:block}
@@ -396,15 +396,15 @@ $('save').onclick=()=>{if(!all.wd.length||!all.we.length)return;R=copy(all);stor
 
 
 const gear=$('gear');
-const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-if(standalone)$('m-fs').style.display='none';
-gear.addEventListener('click',()=>{$('m-fsl').textContent=document.fullscreenElement?'Exit full screen':'Full screen';$('mdlg').classList.add('open')});
+const fsEl=document.documentElement;const canFS=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen);if(!canFS)$('m-fs').style.display='none';
+const setH=()=>document.documentElement.style.setProperty('--app-h',window.innerHeight+'px');setH();addEventListener('resize',setH);addEventListener('orientationchange',()=>setTimeout(setH,300));
+gear.addEventListener('click',()=>{$('m-fsl').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit full screen':'Full screen';$('mdlg').classList.add('open')});
 const closeAll=()=>document.querySelectorAll('.dlg.open').forEach(d=>d.classList.remove('open'));
 document.addEventListener('click',ev=>{const c=ev.target.closest('[data-close]');if(c)c.closest('.dlg').classList.remove('open');else if(ev.target.classList&&ev.target.classList.contains('dlg'))ev.target.classList.remove('open')});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeAll()});
 const fromMenu=f=>()=>{$('mdlg').classList.remove('open');f()};
 $('m-add').onclick=fromMenu(openAdd);$('m-edit').onclick=fromMenu(openDlg);$('m-prof').onclick=fromMenu(openProf);
-$('m-fs').onclick=async()=>{$('mdlg').classList.remove('open');try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen()}}catch(e){}try{await navigator.wakeLock.request('screen')}catch(e){}};
+$('m-fs').onclick=async()=>{$('mdlg').classList.remove('open');try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen;await r.call(fsEl)}}catch(e){}try{await navigator.wakeLock.request('screen')}catch(e){}};
 gear.addEventListener('contextmenu',ev=>ev.preventDefault());
 
 
