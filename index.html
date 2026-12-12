@@ -704,33 +704,43 @@ let actx=null;
 function chime(ok){try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC()}if(actx.state==='suspended')actx.resume();const t=actx.currentTime;(ok?[660,880,1100]:[300]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'sine';o.frequency.setValueAtTime(f,t+i*.09);g.gain.setValueAtTime(.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok?.25:.15,t+i*.09+.01);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+(ok?.25:.18));o.connect(g);g.connect(actx.destination);o.start(t+i*.09);o.stop(t+i*.09+.3)})}catch(e){}}
 function clearShapes(){shapes.forEach(s=>s.el.remove());shapes=[]}
 function prog(){const p=$('cprog');let h='';for(let i=0;i<FINDS;i++)h+='<span class="'+(i<found?'on':'')+'"></span>';p.innerHTML=h}
+const PLUR={circle:'circles',square:'squares',triangle:'triangles',star:'stars',heart:'hearts'};
+let tkind=null;
+const isT=s=>s.col.n===target.n&&(!tkind||s.kind===tkind);
+const want=()=>tkind?target.n+' '+PLUR[tkind]:target.n;
 function prompt(){
   clearShapes();busy=false;
   let t;do{t=rnd(COLS)}while(lastTarget&&t.n===lastTarget.n);target=t;lastTarget=t;
-  const W=CG.clientWidth,H=CG.clientHeight,vm=Math.min(W,H)/100,size=vm*15;
-  const top=H*.19,bottom=H*.11,land=W>=H,cols=land?5:3,rows=land?3:5,cw=W/cols,ch=(H-top-bottom)/rows;
+  tkind=found>=2?rnd(SHN):null;
+  const W=CG.clientWidth,H=CG.clientHeight,vm=Math.min(W,H)/100,size=vm*12.5;
+  const top=H*.19,bottom=H*.11,land=W>=H,cols=land?6:4,rows=land?3:5,cw=W/cols,ch=(H-top-bottom)/rows;
   const cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([c,r]);cells.sort(()=>Math.random()-.5);
-  const nT=3+Math.floor(Math.random()*2),others=COLS.filter(x=>x.n!==t.n);need=nT;got=0;
-  cells.slice(0,12).forEach(([c,r],i)=>{
-    const col=i<nT?t:rnd(others),kind=rnd(SHN),el=document.createElement('div');
+  const N=16,nT=2+Math.floor(Math.random()*2),others=COLS.filter(x=>x.n!==t.n),otherK=SHN.filter(k=>k!==tkind);need=nT;got=0;
+  const spd=vm*(6+found*3);
+  const plan=[];
+  for(let i=0;i<nT;i++)plan.push([t,tkind||rnd(SHN)]);
+  if(tkind){for(let i=0;i<3;i++)plan.push([t,rnd(otherK)]);for(let i=0;i<3;i++)plan.push([rnd(others),tkind])}
+  while(plan.length<N)plan.push([rnd(others),rnd(SHN)]);
+  cells.slice(0,N).forEach(([c,r],i)=>{
+    const col=plan[i][0],kind=plan[i][1],el=document.createElement('div');
     el.className='cshape';el.style.width=el.style.height=size+'px';
     el.innerHTML='<svg viewBox="0 0 100 100" fill="'+col.c+'" stroke="#fff" stroke-width="5" aria-hidden="true">'+SH[kind]+'</svg>';
     el.setAttribute('role','button');el.setAttribute('aria-label',col.n+' '+kind);
-    const s={el,col,kind,size,x:c*cw+(cw-size)*(.2+Math.random()*.6),y:top+r*ch+(ch-size)*(.2+Math.random()*.6),vx:(Math.random()-.5)*vm*6,vy:(Math.random()-.5)*vm*6,t:Math.random()*6};
+    const s={el,col,kind,size,x:c*cw+(cw-size)*(.15+Math.random()*.7),y:top+r*ch+(ch-size)*(.15+Math.random()*.7),vx:(Math.random()-.5)*spd,vy:(Math.random()-.5)*spd,t:Math.random()*6};
     const tap=ev=>{ev.preventDefault();ev.stopPropagation();hit(s)};
     if(window.PointerEvent)el.addEventListener('pointerdown',tap);else{el.addEventListener('touchstart',tap);el.addEventListener('mousedown',tap)}
     CG.appendChild(el);shapes.push(s)});
-  $('cswatch').style.background=t.c;$('ctext').textContent='Find all the '+t.n+'!';paintLeft();
+  $('cswatch').style.background=t.c;$('ctext').textContent='Find the '+want()+'!';paintLeft();
   const pr=$('cprompt');pr.classList.remove('bump');void pr.offsetWidth;pr.classList.add('bump');
-  sayNow('Find all the '+t.n+' ones!')}
+  sayNow(tkind?'Find the '+want()+'!':'Find all the '+t.n+' ones!')}
 function paintLeft(){let h='';for(let i=0;i<need;i++)h+='<span style="display:inline-block;width:3vh;height:3vh;border-radius:50%;margin-left:.8vh;vertical-align:middle;border:.4vh solid '+target.c+';background:'+(i<got?target.c:'transparent')+'"></span>';$('cleft').innerHTML=h}
 function hit(s){
   if(busy||s.dead)return;
-  if(s.col.n===target.n){s.dead=true;chime(true);s.el.classList.add('yay');got++;total++;paintLeft();const left=need-got;
+  if(isT(s)){s.dead=true;chime(true);s.el.classList.add('yay');got++;total++;paintLeft();const left=need-got;
     if(left>0){sayNow(s.col.n+' '+s.kind+'! '+(left===1?'One more!':left+' more!'))}
-    else{busy=true;found++;prog();sayNow(rnd(['Yes! ','Well done! ','Amazing! '])+'You found all the '+target.n+'!');
+    else{busy=true;found++;prog();sayNow(rnd(['Yes! ','Well done! ','Amazing! '])+'You found all the '+want()+'!');
       setTimeout(()=>{if(!running)return;if(found>=FINDS)finish();else prompt()},2000)}}
-  else{chime(false);s.el.classList.remove('wig');void s.el.offsetWidth;s.el.classList.add('wig');sayNow('That\'s a '+s.col.n+' '+s.kind+'. Can you find '+target.n+'?')}}
+  else{chime(false);s.el.classList.remove('wig');void s.el.offsetWidth;s.el.classList.add('wig');sayNow('That\'s a '+s.col.n+' '+s.kind+'. Find the '+want()+'!')}}
 function frame(ts){if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;const W=CG.clientWidth,H=CG.clientHeight,top=H*.18,bot=H*.1;
   shapes.forEach(s=>{if(s.dead)return;s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
     if(s.x<0){s.x=0;s.vx=Math.abs(s.vx)}if(s.x>W-s.size){s.x=W-s.size;s.vx=-Math.abs(s.vx)}
@@ -750,7 +760,7 @@ window.openColourGame=openC;
 const cready=()=>$('cbtns').classList.contains('ready');
 $('cagain').addEventListener('click',()=>{if(cready()&&!(window.bubbleLockedUntil&&window.bubbleLockedUntil()))startRound()});
 $('cback').addEventListener('click',()=>{if(cready())closeC()});
-$('cprompt').addEventListener('click',()=>{if(target)sayNow('Find all the '+target.n+' ones! '+(need-got)+' left.')});
+$('cprompt').addEventListener('click',()=>{if(target)sayNow('Find the '+want()+'! '+(need-got)+' left.')});
 const ex=$('cexit');let ht=null;
 const down=e=>{e.preventDefault();ex.classList.add('hold');$('chint').classList.add('show');ht=setTimeout(()=>{ex.classList.remove('hold');$('chint').classList.remove('show');closeC()},800)};
 const up=()=>{clearTimeout(ht);ex.classList.remove('hold');setTimeout(()=>$('chint').classList.remove('show'),900)};
