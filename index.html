@@ -40,6 +40,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",syst
 @media (orientation:portrait){.pic{font-size:12vh}.pn{font-size:4.2vh}.pnx .pn{font-size:3.6vh}.dig{font-size:7vh}}
 @supports not (aspect-ratio:1){#av{margin-right:2.5vmin}#gear{margin-left:2vmin}.lab .spk{margin-left:.35em}.tb,.mi{margin-bottom:0}}
 @supports (aspect-ratio:1){#av{height:auto}}
+@supports not (container-type:size){.board.play .pcur .pic{font-size:18vh}.board.play .pcur .pn{font-size:5vh}.board.play .pcur .dig{font-size:9vh}.board.play .pcur .pin{row-gap:.8vh;padding:2vh 2vw}.board.play .pcur .lab{font-size:2.8vh}}
 </style>
 </head>
 <body>
@@ -327,6 +328,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 
 <script>
 {
+(function(){var fit=function(){var m=document.querySelector('main');if(m)m.style.height=window.innerHeight+'px'};fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,300)});setTimeout(fit,500);setTimeout(fit,2000)})();
 const EVE=[
   {t:'19:00',e:'🍽️',n:'Dinner',c:'#F7B2AD'},
   {t:'20:00',e:'🛁',n:'Bath time',c:'#A7D3E8'},
