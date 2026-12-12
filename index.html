@@ -71,16 +71,16 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 .board.play .pnx .dig{grid-area:time;font-size:5.6vh;align-self:start;margin:0}
 .board.play .choices{display:flex;flex-direction:column;grid-column:2;grid-row:1/3}
 .choices h2{margin:0 0 2.4vh;font-size:5vh;line-height:1.1;font-weight:800;display:flex;align-items:center}
-.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));grid-gap:3vmin;gap:3vmin}
-.ctile{border:0;border-radius:5vmin;cursor:pointer;font:inherit;font-weight:800;font-size:4vh;line-height:1.05;color:#3a1f35;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vh;box-shadow:0 1.2vh 0 rgba(122,59,110,.16);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.ctile svg{width:15vh;height:15vh;margin-bottom:1vh}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);grid-gap:3vmin;gap:3vmin}
+.ctile{border:0;border-radius:5vmin;cursor:pointer;font:inherit;font-weight:800;font-size:4.4vh;line-height:1.05;color:#3a1f35;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2vh;box-shadow:0 1.2vh 0 rgba(122,59,110,.16);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ctile svg{width:18vh;height:18vh;margin-bottom:1.5vh}
 .ctile:active{transform:translateY(.6vh);box-shadow:0 .5vh 0 rgba(122,59,110,.16)}
 .ctile.pop{animation:pop .4s ease}
 #tgame{background:#d5b8e8}#ttoys{background:#ffcba4}#tcol{background:#fff1a8}#tdraw{background:#a7d3e8}
 .ctile.off,#tgame.off,#ttoys.off,#tcol.off,#tdraw.off{background:#e4dee1;color:#8c8088;box-shadow:0 1.2vh 0 rgba(0,0,0,.08)}
 .ctile.off svg{filter:grayscale(1);opacity:.45}
 .tback{display:block;font-size:.55em;font-weight:700;margin-top:.6vh;min-height:1em}
-@media (orientation:portrait){.board.play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) 11vh}.board.play .pcur{grid-row:1}.board.play .choices{grid-column:1;grid-row:2}.board.play .pnx{grid-row:3}.ctile svg{width:8vh;height:8vh}.ctile{font-size:2.6vh}.choices h2{font-size:3.4vh;margin-bottom:1.6vh}.board.play .pnx .pic{font-size:5vh}.board.play .pnx .dig{font-size:3.6vh}.board.play .pnx .pn{font-size:2.6vh}}
+@media (orientation:portrait){.board.play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) 11vh}.board.play .pcur{grid-row:1}.board.play .choices{grid-column:1;grid-row:2}.board.play .pnx{grid-row:3}.ctile svg{width:10vh;height:10vh}.ctile{font-size:2.8vh}.choices h2{font-size:3.4vh;margin-bottom:1.6vh}.board.play .pnx .pic{font-size:5vh}.board.play .pnx .dig{font-size:3.6vh}.board.play .pnx .pn{font-size:2.6vh}}
 .toys{position:fixed;top:0;left:0;right:0;bottom:0;z-index:15;background:#ffcba4;display:none;align-items:center;justify-content:center;text-align:center;color:#3a1f35;cursor:pointer}
 .toys.open{display:flex}
 .toys svg{width:40vh;height:40vh;animation:gbounce 1.4s ease-in-out infinite}
@@ -137,7 +137,6 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
         <button type="button" class="ctile" id="tgame"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="36" r="16" fill="#ffffff" stroke="#7a4fa8" stroke-width="3"/><circle cx="44" cy="20" r="11" fill="#ffd0dd" stroke="#7a4fa8" stroke-width="3"/><circle cx="46" cy="46" r="8" fill="#bde3d4" stroke="#7a4fa8" stroke-width="3"/><text x="24" y="42" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="17" fill="#3a1f35">3</text><circle cx="18" cy="29" r="3" fill="#ffffff"/></svg>Bubble pop<span class="tback" id="tgback"></span></button>
         <button type="button" class="ctile" id="tcol"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="20" cy="22" r="11" fill="#e5484d" stroke="#fff" stroke-width="3"/><circle cx="44" cy="20" r="11" fill="#3b82f6" stroke="#fff" stroke-width="3"/><path d="M32 30L44 52H20Z" fill="#f5c518" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="38" y="36" width="20" height="20" rx="4" fill="#3cb371" stroke="#fff" stroke-width="3"/><path d="M14 52c-6-4-9-7-9-11a5 5 0 0 1 9-3a5 5 0 0 1 9 3c0 4-3 7-9 11z" fill="#f472b6" stroke="#fff" stroke-width="2.5"/></svg>Colours<span class="tback" id="tcback"></span></button>
         <button type="button" class="ctile" id="tdraw"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="40" height="40" rx="6" fill="#fff" stroke="#3a1f35" stroke-width="3"/><path d="M12 42c6-10 12-4 16-12s10-6 12-12" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/><g transform="rotate(40 46 40)"><rect x="40" y="16" width="11" height="34" rx="2" fill="#3b82f6" stroke="#3a1f35" stroke-width="2.5"/><path d="M40 50l5.5 9 5.5-9z" fill="#f5d0a9" stroke="#3a1f35" stroke-width="2.5" stroke-linejoin="round"/></g></svg>Colouring<span class="tback" id="tdback"></span></button>
-        <button type="button" class="ctile" id="ttoys"><svg viewBox="0 0 64 64" stroke="#9a5a2c" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="34" width="22" height="22" rx="4" fill="#ffffff"/><rect x="34" y="34" width="22" height="22" rx="4" fill="#bde3d4"/><rect x="21" y="10" width="22" height="22" rx="4" fill="#ffd0dd"/><text x="19" y="51" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#9a5a2c" stroke="none">A</text><text x="45" y="51" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#9a5a2c" stroke="none">B</text><text x="32" y="27" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#9a5a2c" stroke="none">C</text></svg>Toys</button>
       </div>
     </section>
   </div>
@@ -309,7 +308,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
   <div class="box menu">
     <button type="button" class="x" data-close aria-label="Close">✕</button>
     <h2 id="ldlgt">Game limits</h2>
-    <p>Applies to all games together. Toys is always available.</p>
+    <p>Applies to all games together.</p>
     <span class="lbl">Games in a row</span>
     <div class="days" id="lrounds"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div>
     <span class="lbl">Then rest for</span>
@@ -985,12 +984,12 @@ $('m-lim').onclick=fromMenu(()=>{paintLim();$('ldlg').classList.add('open')});
 function tilePop(el,text){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{if(PR.sound!==false&&window.speechSynthesis){if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=1.15;u.rate=.92;speechSynthesis.speak(u)}}catch(e){}}
 function backAt(ts){const d=new Date(ts),h=d.getHours(),m=d.getMinutes();return {txt:(h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM'),say:timeWords(h*60+m)}}
 window.paintTiles=function(){const u=window.bubbleLockedUntil?window.bubbleLockedUntil():0;[['tgame','tgback','Bubble pop'],['tcol','tcback','Colours'],['tdraw','tdback','Colouring']].forEach(([id,bid,nm])=>{const t=$(id);t.classList.toggle('off',!!u);$(bid).textContent=u?'Back at '+backAt(u).txt:'';t.setAttribute('aria-label',u?nm+' is resting until '+backAt(u).txt:nm)})};
-$('tdraw').addEventListener('click',()=>{const u=window.bubbleLockedUntil();if(u){tilePop($('tdraw'),'The games are having a rest. They come back at '+backAt(u).say+'. Try your toys!');return}tilePop($('tdraw'),'Colouring!');setTimeout(()=>openDrawGame(),400)});
-$('tcol').addEventListener('click',()=>{const u=window.bubbleLockedUntil();if(u){tilePop($('tcol'),'The games are having a rest. They come back at '+backAt(u).say+'. Try your toys!');return}tilePop($('tcol'),'Find the colour!');setTimeout(()=>openColourGame(),400)});
-$('tgame').addEventListener('click',()=>{const u=window.bubbleLockedUntil();if(u){tilePop($('tgame'),'The games are having a rest. They come back at '+backAt(u).say+'. Try your toys!');return}tilePop($('tgame'),'Bubble pop!');setTimeout(()=>openGame(),350)});
+$('tdraw').addEventListener('click',()=>{const u=window.bubbleLockedUntil();if(u){tilePop($('tdraw'),'The games are having a rest. They come back at '+backAt(u).say+'. Come back later!');return}tilePop($('tdraw'),'Colouring!');setTimeout(()=>openDrawGame(),400)});
+$('tcol').addEventListener('click',()=>{const u=window.bubbleLockedUntil();if(u){tilePop($('tcol'),'The games are having a rest. They come back at '+backAt(u).say+'. Come back later!');return}tilePop($('tcol'),'Find the colour!');setTimeout(()=>openColourGame(),400)});
+$('tgame').addEventListener('click',()=>{const u=window.bubbleLockedUntil();if(u){tilePop($('tgame'),'The games are having a rest. They come back at '+backAt(u).say+'. Come back later!');return}tilePop($('tgame'),'Bubble pop!');setTimeout(()=>openGame(),350)});
 let toyT=null,toyOpenAt=0;
 function closeToys(){clearTimeout(toyT);$('toys').classList.remove('open')}
-$('ttoys').addEventListener('click',()=>{tilePop($('ttoys'),'Go play with your toys! Have fun!');setTimeout(()=>{$('toys').classList.add('open');toyOpenAt=Date.now();clearTimeout(toyT);toyT=setTimeout(closeToys,12000)},250)});
+if($('ttoys'))$('ttoys').addEventListener('click',()=>{tilePop($('ttoys'),'Go play with your toys! Have fun!');setTimeout(()=>{$('toys').classList.add('open');toyOpenAt=Date.now();clearTimeout(toyT);toyT=setTimeout(closeToys,12000)},250)});
 $('toys').addEventListener('click',()=>{if(Date.now()-toyOpenAt>2500)closeToys()});
 showProfile();tick();setInterval(tick,15000);
 let wl=null;const keepAwake=async()=>{try{if(!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};
