@@ -392,12 +392,12 @@ const SAMPLE={
   we:[
     {t:'08:30',e:'☀️',n:'Wake up',c:'#FFB3C6'},
     {t:'09:00',e:'🥣',n:'Breakfast',c:'#FFCBA4'},
-    {t:'09:30',e:'🧸',n:'Play time',c:'#BDE3D4'},
+    {t:'09:30',e:'🌈',n:'Play time',c:'#BDE3D4'},
     {t:'11:00',e:'🍎',n:'Snack',c:'#FFD6A5',d:15},
     {t:'12:00',e:'🍛',n:'Lunch',c:'#FFCBA4',d:45},
     {t:'14:00',e:'😴',n:'Nap time',c:'#C8B6E2'},
     {t:'16:00',e:'🍎',n:'Snack',c:'#FFD6A5',d:15},
-    {t:'16:30',e:'🛝',n:'Play time',c:'#BDE3D4'},
+    {t:'16:30',e:'🌈',n:'Play time',c:'#BDE3D4'},
     ...EVE
   ]
 };
@@ -411,15 +411,15 @@ function saveProfile(){try{localStorage.setItem(PK,JSON.stringify(PR))}catch(e){
 const SIL={girl:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="28" cy="33" r="9" fill="#d98fb0"/><circle cx="72" cy="33" r="9" fill="#d98fb0"/><circle cx="50" cy="40" r="19" fill="#d98fb0"/><path d="M24 104L35 68Q50 58 65 68L76 104Z" fill="#d98fb0"/></svg>',
 boy:'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="40" r="19" fill="#d98fb0"/><path d="M20 104Q20 66 50 64Q80 66 80 104Z" fill="#d98fb0"/></svg>'};
 function avatarHTML(p){return p.photo?'<img alt="" src="'+p.photo.replace(/"/g,'')+'">':SIL[p.sil==='boy'?'boy':'girl']}
-const FREE={e:'🧸',n:'Play time',c:'#BDE3D4'};
+const FREE={e:'🌈',n:'Play time',c:'#BDE3D4'};
 const restful=it=>/sleep|nap/i.test(it.n||'')||['😴','🌙'].includes(it.e);
 const DURS=[[0,'Until next'],[5,'5 min'],[10,'10 min'],[15,'15 min'],[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 hr'],[90,'1 hr 30 min'],[120,'2 hr']];
 const durOpts=v=>DURS.map(([m,l])=>`<option value="${m}"${(+v||0)===m?' selected':''}>${l}</option>`).join('');
 const fmtM=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 const fmt=t=>{const m=mins(t),h=Math.floor(m/60);return `${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 function showProfile(){$('title').textContent=PR.title||'';$('av').innerHTML=avatarHTML(PR)}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.wd&&s.wd.length&&s.we&&s.we.length)return s}catch(e){}return copy(SAMPLE)}
-function store(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.wd&&s.wd.length&&s.we&&s.we.length){if(!s.m1){['wd','we'].forEach(k=>s[k].forEach(it=>{if(/play/i.test(it.n||'')&&['🛝','🧸'].indexOf(it.e)>=0)it.e='🌈'}));s.m1=1;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}return s}}catch(e){}return copy(SAMPLE)}
+function store(){R.m1=1;try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
 const mins=s=>{const[h,m]=String(s).split(':').map(Number);return (h||0)*60+(m||0)};
 const srt=L=>L.slice().sort((a,b)=>mins(a.t)-mins(b.t));
 const listFor=d=>{const w=d.getDay();return srt(w===0||w===6?R.we:R.wd)};
@@ -504,7 +504,7 @@ $('dlg').addEventListener('click',ev=>{if(ev.target.id==='dlg')closeDlg()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeDlg();closeAdd()}});
 
 /* add activity */
-const ICONS=['☀️','🥣','🎒','🏫','🧸','🛝','🧩','🎨','🎵','⚽','🌳','🚗','🍎','🍪','🥛','🍛','🍽️','😴','🛁','🚿','🪥','👕','📖','📺','🧹','🙏','🎂','🌙'];
+const ICONS=['☀️','🥣','🎒','🏫','🌈','🧸','🛝','🧩','🎨','🎵','⚽','🌳','🚗','🍎','🍪','🥛','🍛','🍽️','😴','🛁','🚿','🪥','👕','📖','📺','🧹','🙏','🎂','🌙'];
 const SW=['#FFB3C6','#F7B2AD','#FFCBA4','#FFD6A5','#FFF1A8','#BDE3D4','#A8D8C9','#A7D3E8','#C8B6E2','#D5B8E8','#6B4E8A'];
 let A={};
 function paint(){
