@@ -76,6 +76,9 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 .ctile:active{transform:translateY(.6vh);box-shadow:0 .5vh 0 rgba(122,59,110,.16)}
 .ctile.pop{animation:pop .4s ease}
 #tgame{background:#d5b8e8}#ttoys{background:#ffcba4}
+.ctile.off,#tgame.off,#ttoys.off{background:#e4dee1;color:#8c8088;box-shadow:0 1.2vh 0 rgba(0,0,0,.08)}
+.ctile.off svg{filter:grayscale(1);opacity:.45}
+.tback{display:block;font-size:.55em;font-weight:700;margin-top:.6vh;min-height:1em}
 @media (orientation:portrait){.board.play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) 11vh}.board.play .pcur{grid-row:1}.board.play .choices{grid-column:1;grid-row:2}.board.play .pnx{grid-row:3}.ctile svg{width:13vh;height:13vh}.ctile{font-size:3.4vh}.choices h2{font-size:3.4vh;margin-bottom:1.6vh}.board.play .pnx .pic{font-size:5vh}.board.play .pnx .dig{font-size:3.6vh}.board.play .pnx .pn{font-size:2.6vh}}
 .toys{position:fixed;top:0;left:0;right:0;bottom:0;z-index:15;background:#ffcba4;display:none;align-items:center;justify-content:center;text-align:center;color:#3a1f35;cursor:pointer}
 .toys.open{display:flex}
@@ -130,7 +133,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
     <section class="choices" id="choices" aria-label="What do you want to do?">
       <h2>What do you want to do?</h2>
       <div class="tiles">
-        <button type="button" class="ctile" id="tgame"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="36" r="16" fill="#ffffff" stroke="#7a4fa8" stroke-width="3"/><circle cx="44" cy="20" r="11" fill="#ffd0dd" stroke="#7a4fa8" stroke-width="3"/><circle cx="46" cy="46" r="8" fill="#bde3d4" stroke="#7a4fa8" stroke-width="3"/><text x="24" y="42" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="17" fill="#3a1f35">3</text><circle cx="18" cy="29" r="3" fill="#ffffff"/></svg>Bubble pop</button>
+        <button type="button" class="ctile" id="tgame"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="36" r="16" fill="#ffffff" stroke="#7a4fa8" stroke-width="3"/><circle cx="44" cy="20" r="11" fill="#ffd0dd" stroke="#7a4fa8" stroke-width="3"/><circle cx="46" cy="46" r="8" fill="#bde3d4" stroke="#7a4fa8" stroke-width="3"/><text x="24" y="42" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="17" fill="#3a1f35">3</text><circle cx="18" cy="29" r="3" fill="#ffffff"/></svg>Bubble pop<span class="tback" id="tgback"></span></button>
         <button type="button" class="ctile" id="ttoys"><svg viewBox="0 0 64 64" stroke="#9a5a2c" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="34" width="22" height="22" rx="4" fill="#ffffff"/><rect x="34" y="34" width="22" height="22" rx="4" fill="#bde3d4"/><rect x="21" y="10" width="22" height="22" rx="4" fill="#ffd0dd"/><text x="19" y="51" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#9a5a2c" stroke="none">A</text><text x="45" y="51" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#9a5a2c" stroke="none">B</text><text x="32" y="27" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#9a5a2c" stroke="none">C</text></svg>Toys</button>
       </div>
     </section>
@@ -250,6 +253,10 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
     <div class="grow" id="grange"><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="30">30</button><button type="button" data-v="60">60</button></div>
     <b>Order</b>
     <div class="grow" id="gorder"><button type="button" data-v="seq">In order</button><button type="button" data-v="mix">Mixed</button><button type="button" data-v="five">Fives (clock)</button></div>
+    <b>Games in a row</b>
+    <div class="grow" id="grounds"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div>
+    <b>Then rest for</b>
+    <div class="grow" id="grest"><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hr</button></div>
   </div>
 </div>
 
@@ -395,7 +402,7 @@ function tick(){
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
   const {T,cur,nxt,s,e}=current(d,now);
   NOWS={cur,nxt,now:d.getHours()*60+d.getMinutes()};
-  const isPlay=cur===FREE||/play/i.test(cur.n||'');document.querySelector('.board').classList.toggle('play',isPlay);
+  const isPlay=cur===FREE||/play/i.test(cur.n||'');document.querySelector('.board').classList.toggle('play',isPlay);if(window.paintTiles)window.paintTiles();
   const ink=inkFor(cur.c);
   const bg=sky(now),st=document.documentElement.style;
   st.setProperty('--bg',bg);st.setProperty('--ink',inkFor(bg));
@@ -531,8 +538,14 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 (function(){
 const G=$('game'),GL=$('glast');
 const GK='bubble-pop-cfg';
-let cfg={max:60,order:'seq'};try{const c=JSON.parse(localStorage.getItem(GK));if(c&&c.max)cfg=Object.assign(cfg,c)}catch(e){}
+let cfg={max:60,order:'seq',rounds:3,rest:30};try{const c=JSON.parse(localStorage.getItem(GK));if(c&&c.max)cfg=Object.assign(cfg,c)}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(GK,JSON.stringify(cfg))}catch(e){}};
+const LK='bubble-pop-play';
+let PL={count:0,last:0,until:0};try{const v=JSON.parse(localStorage.getItem(LK));if(v)PL=Object.assign(PL,v)}catch(e){}
+const savePL=()=>{try{localStorage.setItem(LK,JSON.stringify(PL))}catch(e){}};
+function lockedUntil(){return PL.until>Date.now()?PL.until:0}
+window.bubbleLockedUntil=lockedUntil;
+function noteRound(){const n=Date.now();if(n-PL.last>10*60000)PL.count=0;PL.count++;PL.last=n;if(PL.count>=(cfg.rounds||3)){PL.until=n+(cfg.rest||30)*60000;PL.count=0}savePL();if(window.paintTiles)window.paintTiles()}
 const COLS=['#ffb3c6','#ffcba4','#fff1a8','#bde3d4','#a7d3e8','#d5b8e8'];
 const colFor=n=>COLS[Math.floor((n-1)/10)%COLS.length];
 let bubs=[],prts=[],raf=0,last=0,spawnT=0,nextN=1,running=false,actx=null,q=0,spawned=0,popped=0,done=false,endT=null;
@@ -600,21 +613,26 @@ function frame(ts){
   raf=requestAnimationFrame(frame)}
 function paintCfg(){
   document.querySelectorAll('#grange button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.max)));
-  document.querySelectorAll('#gorder button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.order)))}
+  document.querySelectorAll('#gorder button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.order)));
+  document.querySelectorAll('#grounds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.rounds)));
+  document.querySelectorAll('#grest button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.rest)))}
+$('grounds').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.rounds=+b.dataset.v;saveCfg();paintCfg()});
+$('grest').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.rest=+b.dataset.v;saveCfg();paintCfg()});
 function resetSeq(){spawned=0;popped=0;done=false;clearTimeout(endT);$('gend').classList.remove('open');$('gbar').style.width='0';bubs.forEach(b=>{b.dead=true;b.el.remove()});bubs=[];GL.textContent='';spawnT=.3}
-function finish(){done=true;const t=total();
+function finish(){done=true;const t=total();noteRound();const stop=!!lockedUntil();
+  $('gagain').style.display=stop?'none':'';$('gend').querySelector('.gq').textContent=stop?'Time for a break!':'Play again?';
   $('gscore').textContent=popped===0?'The bubbles all floated away!':'You popped '+popped+(popped===1?' bubble':' bubbles')+(popped===t?'. Every single one!':'!');
   $('gbtns').classList.remove('ready');$('gend').classList.add('open');
-  clearTimeout(window.__gbt);window.__gbt=setTimeout(()=>{$('gbtns').classList.add('ready');try{if(PR.sound!==false&&window.speechSynthesis){const u=new SpeechSynthesisUtterance('Want to play again?');u.pitch=1.25;u.rate=.95;speechSynthesis.speak(u)}}catch(e){}},3500);
+  clearTimeout(window.__gbt);window.__gbt=setTimeout(()=>{$('gbtns').classList.add('ready');try{if(PR.sound!==false&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(stop?'That\'s all the bubbles for now. Time for a break!':'Want to play again?');u.pitch=1.25;u.rate=.95;speechSynthesis.speak(u)}}catch(e){}},3500);
   const W2=W(),H2=H();for(let i=0;i<3;i++)setTimeout(()=>burst({x:W2*(0.2+0.3*i)-50,y:H2*.35,size:100,n:10},true),i*250);
   try{if(PR.sound!==false&&window.speechSynthesis){speechSynthesis.cancel();q=0;const u=new SpeechSynthesisUtterance(popped===0?'All done!':'All done! You popped '+popped+(popped===1?' bubble!':' bubbles!'));u.pitch=1.2;u.rate=.95;speechSynthesis.speak(u)}}catch(e){}
-  clearTimeout(endT);endT=setTimeout(closeGame,30000)}
-function openGame(){G.classList.add('open');running=true;last=0;spawnT=0;resetSeq();GL.textContent='';paintCfg();raf=requestAnimationFrame(frame)}
-function closeGame(){clearTimeout(endT);$('gend').classList.remove('open');running=false;cancelAnimationFrame(raf);G.classList.remove('open');$('gpanel').classList.remove('open');
+  clearTimeout(endT);endT=setTimeout(closeGame,stop?12000:30000)}
+function openGame(){if(lockedUntil())return;G.classList.add('open');running=true;last=0;spawnT=0;resetSeq();GL.textContent='';paintCfg();raf=requestAnimationFrame(frame)}
+function closeGame(){if(window.paintTiles)setTimeout(window.paintTiles,0);clearTimeout(endT);$('gend').classList.remove('open');running=false;cancelAnimationFrame(raf);G.classList.remove('open');$('gpanel').classList.remove('open');
   bubs.forEach(b=>b.el.remove());prts.forEach(p=>p.el.remove());bubs=[];prts=[];try{speechSynthesis.cancel()}catch(e){}q=0}
 window.openGame=openGame;
 const gready=()=>$('gbtns').classList.contains('ready');
-$('gagain').addEventListener('click',()=>{if(gready())resetSeq()});
+$('gagain').addEventListener('click',()=>{if(gready()&&!lockedUntil())resetSeq()});
 $('gback').addEventListener('click',()=>{if(gready())closeGame()});
 $('gopt').addEventListener('click',()=>{$('gpanel').classList.toggle('open');paintCfg()});
 $('grange').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.max=+b.dataset.v;if(cfg.order==='five')cfg.order='seq';saveCfg();resetSeq();paintCfg()});
@@ -630,7 +648,9 @@ document.addEventListener('visibilitychange',()=>{if(!G.classList.contains('open
 
 $('m-game').onclick=fromMenu(()=>openGame());
 function tilePop(el,text){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{if(PR.sound!==false&&window.speechSynthesis){if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=1.15;u.rate=.92;speechSynthesis.speak(u)}}catch(e){}}
-$('tgame').addEventListener('click',()=>{tilePop($('tgame'),'Bubble pop!');setTimeout(()=>openGame(),350)});
+function backAt(ts){const d=new Date(ts),h=d.getHours(),m=d.getMinutes();return {txt:(h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM'),say:timeWords(h*60+m)}}
+window.paintTiles=function(){const u=window.bubbleLockedUntil?window.bubbleLockedUntil():0,t=$('tgame');t.classList.toggle('off',!!u);$('tgback').textContent=u?'Back at '+backAt(u).txt:'';t.setAttribute('aria-label',u?'Bubble pop is resting until '+backAt(u).txt:'Bubble pop')};
+$('tgame').addEventListener('click',()=>{const u=window.bubbleLockedUntil();if(u){tilePop($('tgame'),'Bubble pop is having a rest. It comes back at '+backAt(u).say+'. Try your toys!');return}tilePop($('tgame'),'Bubble pop!');setTimeout(()=>openGame(),350)});
 let toyT=null,toyOpenAt=0;
 function closeToys(){clearTimeout(toyT);$('toys').classList.remove('open')}
 $('ttoys').addEventListener('click',()=>{tilePop($('ttoys'),'Go play with your toys! Have fun!');setTimeout(()=>{$('toys').classList.add('open');toyOpenAt=Date.now();clearTimeout(toyT);toyT=setTimeout(closeToys,12000)},250)});
