@@ -185,6 +185,18 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 #gopt{right:2.5vmin}
 .gpanel{position:absolute;right:2.5vmin;top:calc(2.5vmin + 66px);background:#fff;border-radius:18px;padding:16px;color:#3a1f35;box-shadow:0 8px 24px rgba(58,31,53,.2);z-index:4;display:none;width:300px;max-width:calc(100vw - 5vmin)}
 .gpanel.open{display:block}
+.gend{position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;z-index:5;background:rgba(255,240,245,.55)}
+.gend.open{display:flex}
+.gcard{background:#fff;border-radius:28px;padding:6vh 6vw 5vh;text-align:center;color:#3a1f35;box-shadow:0 10px 30px rgba(122,59,110,.25);max-width:90vw}
+.gtro{font-size:18vh;line-height:1.1;animation:gbounce 1.2s ease-in-out infinite}
+@keyframes gbounce{50%{transform:translateY(-1.2vh) rotate(-6deg)}}
+.gcard h2{margin:1vh 0 0;font-size:8vh;line-height:1.05}
+.gcard p{margin:1vh 0 3vh;font-size:3.6vh;color:#7a3b6e}
+.gcard button{font:inherit;font-weight:800;font-size:3.4vh;min-height:64px;border-radius:20px;border:0;padding:0 5vh;margin:6px;cursor:pointer}
+#gagain{background:#d6467e;color:#fff}
+#gback{background:#fff0f5;color:#7a3b6e;border:1px solid #e8c4d3}
+#gprog{position:absolute;left:50%;top:3vmin;transform:translateX(-50%);width:40vw;height:14px;border-radius:7px;background:rgba(255,255,255,.7);overflow:hidden;z-index:3}
+#gprog i{display:block;height:100%;width:0;background:#d6467e;border-radius:7px;transition:width .3s}
 .gpanel b{display:block;font-size:16px;margin:4px 0 8px}
 .gpanel .grow{display:flex;flex-wrap:wrap;margin:0 -4px 10px}
 .gpanel button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid #e8c4d3;background:#fff0f5;color:#7a3b6e;padding:0 12px;margin:4px;cursor:pointer}
@@ -192,6 +204,8 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 </style>
 <div class="game" id="game" aria-label="Bubble pop numbers">
   <div id="glast"></div>
+  <div id="gprog"><i id="gbar"></i></div>
+  <div class="gend" id="gend"><div class="gcard"><div class="gtro" aria-hidden="true">🏆</div><h2>All done!</h2><p id="gscore"></p><div><button type="button" id="gagain">Play again</button><button type="button" id="gback">Back to clock</button></div></div></div>
   <button class="gbtn" id="gexit" type="button" aria-label="Hold to go back to the clock"><span>✕</span></button>
   <div id="ghint">Hold to go back</div>
   <button class="gbtn" id="gopt" type="button" aria-label="Game options">⚙</button>
@@ -484,12 +498,13 @@ let cfg={max:60,order:'seq'};try{const c=JSON.parse(localStorage.getItem(GK));if
 const saveCfg=()=>{try{localStorage.setItem(GK,JSON.stringify(cfg))}catch(e){}};
 const COLS=['#ffb3c6','#ffcba4','#fff1a8','#bde3d4','#a7d3e8','#d5b8e8'];
 const colFor=n=>COLS[Math.floor((n-1)/10)%COLS.length];
-let bubs=[],prts=[],raf=0,last=0,spawnT=0,nextN=1,running=false,actx=null,q=0;
+let bubs=[],prts=[],raf=0,last=0,spawnT=0,nextN=1,running=false,actx=null,q=0,spawned=0,popped=0,done=false,endT=null;
+const total=()=>cfg.order==='five'?12:cfg.max;
 function W(){return G.clientWidth}function H(){return G.clientHeight}
 function pickN(){
-  if(cfg.order==='five'){const n=nextN;nextN=nextN+5>60?5:nextN+5;return n}
+  if(cfg.order==='five')return (spawned+1)*5;
   if(cfg.order==='mix')return 1+Math.floor(Math.random()*cfg.max);
-  const n=nextN;nextN=nextN>=cfg.max?1:nextN+1;return n}
+  return spawned+1}
 function spawn(){
   const vm=Math.min(W(),H())/100,size=vm*(20+Math.random()*6);
   const n=pickN(),el=document.createElement('div');
@@ -498,7 +513,7 @@ function spawn(){
   const b={el,n,size,x:Math.random()*(W()-size),y:H()+size*.2,vy:(H()*(.11+Math.random()*.06)),ph:Math.random()*6.28,amp:vm*(1.5+Math.random()*2.5),t:0};
   const tap=ev=>{ev.preventDefault();ev.stopPropagation();pop(b)};
   if(window.PointerEvent)el.addEventListener('pointerdown',tap);else{el.addEventListener('touchstart',tap);el.addEventListener('mousedown',tap)}
-  G.insertBefore(el,GL.nextSibling);bubs.push(b)}
+  G.insertBefore(el,GL.nextSibling);bubs.push(b);spawned++}
 function blip(n){
   try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC()}
     if(actx.state==='suspended')actx.resume();
@@ -522,11 +537,13 @@ function burst(b,big){
     G.appendChild(el);prts.push({el,x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(big?200:60),life:big?1.2:.5,t:0})}}
 function pop(b){
   if(b.dead)return;b.dead=true;b.el.remove();bubs=bubs.filter(x=>x!==b);
+  popped++;$('gbar').style.width=(100*popped/total())+'%';
   blip(b.n);say(b.n);burst(b,b.n%10===0);
   GL.textContent=b.n;GL.classList.remove('bump');void GL.offsetWidth;GL.classList.add('bump')}
 function frame(ts){
   if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
-  spawnT-=dt;if(spawnT<=0&&bubs.length<9){spawn();spawnT=.6+Math.random()*.45}
+  spawnT-=dt;if(!done&&spawned<total()&&spawnT<=0&&bubs.length<9){spawn();spawnT=.6+Math.random()*.45}
+  if(!done&&spawned>=total()&&bubs.length===0)finish();
   bubs.forEach(b=>{b.t+=dt;b.y-=b.vy*dt;const x=b.x+Math.sin(b.t*1.6+b.ph)*b.amp;
     b.el.style.transform='translate('+x+'px,'+b.y+'px)';if(b.y<-b.size){b.dead=true;b.el.remove()}});
   bubs=bubs.filter(b=>!b.dead);
@@ -537,11 +554,19 @@ function frame(ts){
 function paintCfg(){
   document.querySelectorAll('#grange button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.max)));
   document.querySelectorAll('#gorder button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.order)))}
-function resetSeq(){nextN=cfg.order==='five'?5:1}
+function resetSeq(){spawned=0;popped=0;done=false;clearTimeout(endT);$('gend').classList.remove('open');$('gbar').style.width='0';bubs.forEach(b=>{b.dead=true;b.el.remove()});bubs=[];GL.textContent='';spawnT=.3}
+function finish(){done=true;const t=total();
+  $('gscore').textContent='You popped '+popped+(popped===1?' bubble':' bubbles')+(popped===t?'. Every single one!':'!');
+  $('gend').classList.add('open');
+  const W2=W(),H2=H();for(let i=0;i<3;i++)setTimeout(()=>burst({x:W2*(0.2+0.3*i)-50,y:H2*.35,size:100,n:10},true),i*250);
+  try{if(PR.sound!==false&&window.speechSynthesis){speechSynthesis.cancel();q=0;const u=new SpeechSynthesisUtterance('All done! You popped '+popped+' bubbles!');u.pitch=1.2;u.rate=.95;speechSynthesis.speak(u)}}catch(e){}
+  clearTimeout(endT);endT=setTimeout(closeGame,30000)}
 function openGame(){G.classList.add('open');running=true;last=0;spawnT=0;resetSeq();GL.textContent='';paintCfg();raf=requestAnimationFrame(frame)}
-function closeGame(){running=false;cancelAnimationFrame(raf);G.classList.remove('open');$('gpanel').classList.remove('open');
+function closeGame(){clearTimeout(endT);$('gend').classList.remove('open');running=false;cancelAnimationFrame(raf);G.classList.remove('open');$('gpanel').classList.remove('open');
   bubs.forEach(b=>b.el.remove());prts.forEach(p=>p.el.remove());bubs=[];prts=[];try{speechSynthesis.cancel()}catch(e){}q=0}
 window.openGame=openGame;
+$('gagain').addEventListener('click',()=>{resetSeq()});
+$('gback').addEventListener('click',closeGame);
 $('gopt').addEventListener('click',()=>{$('gpanel').classList.toggle('open');paintCfg()});
 $('grange').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.max=+b.dataset.v;if(cfg.order==='five')cfg.order='seq';saveCfg();resetSeq();paintCfg()});
 $('gorder').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.order=b.dataset.v;if(cfg.order==='five')cfg.max=60;saveCfg();resetSeq();paintCfg()});
