@@ -191,12 +191,15 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 .gtro{font-size:18vh;line-height:1.1;animation:gbounce 1.2s ease-in-out infinite}
 @keyframes gbounce{50%{transform:translateY(-1.2vh) rotate(-6deg)}}
 .gcard h2{margin:1vh 0 0;font-size:8vh;line-height:1.05}
-.gcard p{margin:1vh 0 3vh;font-size:3.6vh;color:#7a3b6e}
-.gcard button{font:inherit;font-weight:800;font-size:3.4vh;min-height:64px;border-radius:20px;border:0;padding:0 5vh;margin:6px;cursor:pointer}
+.gcard p{margin:1vh 0 2.5vh;font-size:3.6vh;color:#7a3b6e}
+.gcard button{width:15vh;height:15vh;min-width:72px;min-height:72px;border-radius:50%;border:0;padding:0;margin:0 3vh;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 .8vh 0 rgba(0,0,0,.15)}
+.gcard button svg{width:58%;height:58%}
+.gcard button:active{transform:translateY(.5vh);box-shadow:0 .3vh 0 rgba(0,0,0,.15)}
+.gq{font-weight:800;font-size:4.4vh;color:#3a1f35;margin-bottom:2vh}
 #gbtns{opacity:0;pointer-events:none;transition:opacity .4s}
 #gbtns.ready{opacity:1;pointer-events:auto}
-#gagain{background:#d6467e;color:#fff}
-#gback{background:#fff0f5;color:#7a3b6e;border:1px solid #e8c4d3}
+#gagain{background:#3cb371}
+#gback{background:#e5484d}
 #gprog{position:absolute;left:50%;top:3vmin;transform:translateX(-50%);width:40vw;height:14px;border-radius:7px;background:rgba(255,255,255,.7);overflow:hidden;z-index:3}
 #gprog i{display:block;height:100%;width:0;background:#d6467e;border-radius:7px;transition:width .3s}
 .gpanel b{display:block;font-size:16px;margin:4px 0 8px}
@@ -207,7 +210,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 <div class="game" id="game" aria-label="Bubble pop numbers">
   <div id="glast"></div>
   <div id="gprog"><i id="gbar"></i></div>
-  <div class="gend" id="gend"><div class="gcard"><div class="gtro" aria-hidden="true">🏆</div><h2>All done!</h2><p id="gscore"></p><div id="gbtns"><button type="button" id="gagain">Play again</button><button type="button" id="gback">Back to clock</button></div></div></div>
+  <div class="gend" id="gend"><div class="gcard"><div class="gtro" aria-hidden="true">🏆</div><h2>All done!</h2><p id="gscore"></p><div id="gbtns"><div class="gq">Play again?</div><button type="button" id="gagain" aria-label="Yes, play again"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" id="gback" aria-label="No, back to the clock"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div></div>
   <button class="gbtn" id="gexit" type="button" aria-label="Hold to go back to the clock"><span>✕</span></button>
   <div id="ghint">Hold to go back</div>
   <button class="gbtn" id="gopt" type="button" aria-label="Game options">⚙</button>
@@ -568,11 +571,11 @@ function paintCfg(){
   document.querySelectorAll('#gorder button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.order)))}
 function resetSeq(){spawned=0;popped=0;done=false;clearTimeout(endT);$('gend').classList.remove('open');$('gbar').style.width='0';bubs.forEach(b=>{b.dead=true;b.el.remove()});bubs=[];GL.textContent='';spawnT=.3}
 function finish(){done=true;const t=total();
-  $('gscore').textContent='You popped '+popped+(popped===1?' bubble':' bubbles')+(popped===t?'. Every single one!':'!');
+  $('gscore').textContent=popped===0?'The bubbles all floated away!':'You popped '+popped+(popped===1?' bubble':' bubbles')+(popped===t?'. Every single one!':'!');
   $('gbtns').classList.remove('ready');$('gend').classList.add('open');
-  clearTimeout(window.__gbt);window.__gbt=setTimeout(()=>$('gbtns').classList.add('ready'),3500);
+  clearTimeout(window.__gbt);window.__gbt=setTimeout(()=>{$('gbtns').classList.add('ready');try{if(PR.sound!==false&&window.speechSynthesis){const u=new SpeechSynthesisUtterance('Want to play again?');u.pitch=1.25;u.rate=.95;speechSynthesis.speak(u)}}catch(e){}},3500);
   const W2=W(),H2=H();for(let i=0;i<3;i++)setTimeout(()=>burst({x:W2*(0.2+0.3*i)-50,y:H2*.35,size:100,n:10},true),i*250);
-  try{if(PR.sound!==false&&window.speechSynthesis){speechSynthesis.cancel();q=0;const u=new SpeechSynthesisUtterance('All done! You popped '+popped+' bubbles!');u.pitch=1.2;u.rate=.95;speechSynthesis.speak(u)}}catch(e){}
+  try{if(PR.sound!==false&&window.speechSynthesis){speechSynthesis.cancel();q=0;const u=new SpeechSynthesisUtterance(popped===0?'All done!':'All done! You popped '+popped+(popped===1?' bubble!':' bubbles!'));u.pitch=1.2;u.rate=.95;speechSynthesis.speak(u)}}catch(e){}
   clearTimeout(endT);endT=setTimeout(closeGame,30000)}
 function openGame(){G.classList.add('open');running=true;last=0;spawnT=0;resetSeq();GL.textContent='';paintCfg();raf=requestAnimationFrame(frame)}
 function closeGame(){clearTimeout(endT);$('gend').classList.remove('open');running=false;cancelAnimationFrame(raf);G.classList.remove('open');$('gpanel').classList.remove('open');
