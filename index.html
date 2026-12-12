@@ -24,6 +24,23 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;transition:background 1.2s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="legacy">
+/* plain fallbacks for older browsers (e.g. old Samsung Chrome); newer browsers override these below */
+.dlg{top:0;left:0;right:0;bottom:0}
+#av{width:13vmin;height:13vmin}
+#title{font-size:6vmin}
+#dday{font-size:3vmin}
+.lab{font-size:3.4vh}
+.pin{padding:3vh 3vw;row-gap:1.5vh}
+.pic{font-size:22vh}
+.pn{font-size:6.5vh}
+.pnx .pn{font-size:5.5vh}
+.dig{font-size:12vh}
+.pnx{border:8px solid #ffd0dd;border-color:var(--nact)}
+@media (orientation:portrait){.pic{font-size:12vh}.pn{font-size:4.2vh}.pnx .pn{font-size:3.6vh}.dig{font-size:7vh}}
+@supports not (aspect-ratio:1){#av{margin-right:2.5vmin}#gear{margin-left:2vmin}.lab .spk{margin-left:.35em}.tb,.mi{margin-bottom:0}}
+@supports (aspect-ratio:1){#av{height:auto}}
+</style>
 </head>
 <body>
 <style>
@@ -54,13 +71,14 @@ main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1f
 .pic{line-height:1;font-size:min(42cqh,52cqw);filter:drop-shadow(0 1vmin 0 rgba(0,0,0,.12))}
 .pn{margin:0;font-weight:800;line-height:1.08;text-wrap:balance;font-size:min(11cqh,10cqw)}
 .pnx .pn{font-size:min(9cqh,9cqw)}
-.dig{font-weight:800;font-size:var(--dig);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.dig{font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
 .dig small{font-size:.36em;font-weight:700;margin-left:.15em;letter-spacing:0}
 @container (min-aspect-ratio:7/4){
  .pin{grid-template-rows:auto auto auto;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"pic lab" "pic name" "pic time";justify-items:start;text-align:left;column-gap:6cqw;row-gap:3cqh;align-content:center;padding:6cqh 7cqw}
  .lab{grid-area:lab}.pic{grid-area:pic;font-size:min(62cqh,32cqw)}.pn{grid-area:name;font-size:min(16cqh,8cqw)}.dig{grid-area:time}
  .pnx .pn{font-size:min(14cqh,7cqw)}
 }
+@supports (width:min(1px,2px)){.dig{font-size:var(--dig)}}
 @media (orientation:portrait){.board{--dig:min(8.5vh,14vw);grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.35fr) minmax(0,1fr)}}
 </style>
 <main>
