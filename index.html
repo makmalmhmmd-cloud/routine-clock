@@ -272,6 +272,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 .cprompt i{display:block;width:7vh;height:7vh;border-radius:50%;margin-right:2vh;border:.6vh solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.08)}
 .cprompt b{font-size:5.4vh;line-height:1;color:#3a1f35;font-weight:800}
 .cprompt.bump{animation:gbump .4s ease}
+@media (orientation:portrait){.cprompt{top:calc(2.5vmin + 66px);max-width:92vw}.cprompt b{font-size:3.4vh}.cprompt i{width:4.6vh;height:4.6vh;margin-right:1.4vh}#cleft span{width:2.2vh!important;height:2.2vh!important}}
 .cshape{position:absolute;left:0;top:0;width:20vmin;height:20vmin;cursor:pointer;will-change:transform;filter:drop-shadow(0 1vmin 0 rgba(0,0,0,.12))}
 .cshape svg{width:100%;height:100%;display:block;overflow:visible}
 .cshape.wig svg{animation:cwig .45s ease}
@@ -291,7 +292,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 <div class="cgame" id="cgame" aria-label="Find the colour">
   <button class="gbtn" id="cexit" type="button" aria-label="Hold to go back to the clock"><span>✕</span></button>
   <div id="chint">Hold to go back</div>
-  <div class="cprompt" id="cprompt" role="button" tabindex="0" aria-live="polite"><i id="cswatch"></i><b id="ctext">Find something pink!</b></div>
+  <div class="cprompt" id="cprompt" role="button" tabindex="0" aria-live="polite"><i id="cswatch"></i><b id="ctext">Find all the pink!</b><span id="cleft"></span></div>
   <div id="cprog"></div>
   <div class="gend" id="cend"><div class="gcard"><div class="gtro" aria-hidden="true">🏆</div><h2>All done!</h2><p id="cscore"></p><div id="cbtns" class="cbtns"><div class="gq" id="cq">Play again?</div><button type="button" id="cagain" aria-label="Yes, play again"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" id="cback" aria-label="No, back to the clock"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div></div>
 </div>
@@ -688,8 +689,8 @@ document.addEventListener('visibilitychange',()=>{if(!G.classList.contains('open
 const CG=$('cgame');
 const COLS=[{n:'red',c:'#e5484d'},{n:'blue',c:'#3b82f6'},{n:'yellow',c:'#f5c518'},{n:'green',c:'#3cb371'},{n:'pink',c:'#f472b6'},{n:'purple',c:'#8b5cf6'},{n:'orange',c:'#fb923c'}];
 const SH={circle:'<circle cx="50" cy="50" r="44"/>',square:'<rect x="8" y="8" width="84" height="84" rx="14"/>',triangle:'<path d="M50 6L95 90H5Z" stroke-linejoin="round"/>',star:'<path d="M50 4L61.5 37H96L68 58L79 93L50 72L21 93L32 58L4 37H38.5Z" stroke-linejoin="round"/>',heart:'<path d="M50 90C20 70 4 52 4 32C4 16 16 6 30 6C40 6 47 12 50 20C53 12 60 6 70 6C84 6 96 16 96 32C96 52 80 70 50 90Z"/>'};
-const SHN=Object.keys(SH),FINDS=8;
-let shapes=[],target=null,found=0,busy=false,running=false,raf=0,last=0,endT=null,lastTarget=null;
+const SHN=Object.keys(SH),FINDS=5;
+let shapes=[],target=null,found=0,need=0,got=0,total=0,busy=false,running=false,raf=0,last=0,endT=null,lastTarget=null;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function sayNow(t){if(PR.sound===false)return;try{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return;if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(t);const vs=ss.getVoices();const v=vs.find(v=>/^en[-_](GB|AU|US)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=.92;u.pitch=1.2;ss.speak(u)}catch(e){}}
 let actx=null;
@@ -699,27 +700,29 @@ function prog(){const p=$('cprog');let h='';for(let i=0;i<FINDS;i++)h+='<span cl
 function prompt(){
   clearShapes();busy=false;
   let t;do{t=rnd(COLS)}while(lastTarget&&t.n===lastTarget.n);target=t;lastTarget=t;
-  const W=CG.clientWidth,H=CG.clientHeight,vm=Math.min(W,H)/100,size=vm*20;
-  const top=H*.2,bottom=H*.12,cols=4,rows=2,cw=W/cols,ch=(H-top-bottom)/rows;
+  const W=CG.clientWidth,H=CG.clientHeight,vm=Math.min(W,H)/100,size=vm*15;
+  const top=H*.19,bottom=H*.11,land=W>=H,cols=land?5:3,rows=land?3:5,cw=W/cols,ch=(H-top-bottom)/rows;
   const cells=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([c,r]);cells.sort(()=>Math.random()-.5);
-  const nT=2+Math.floor(Math.random()*2),others=COLS.filter(x=>x.n!==t.n);
-  cells.slice(0,7).forEach(([c,r],i)=>{
+  const nT=3+Math.floor(Math.random()*2),others=COLS.filter(x=>x.n!==t.n);need=nT;got=0;
+  cells.slice(0,12).forEach(([c,r],i)=>{
     const col=i<nT?t:rnd(others),kind=rnd(SHN),el=document.createElement('div');
     el.className='cshape';el.style.width=el.style.height=size+'px';
     el.innerHTML='<svg viewBox="0 0 100 100" fill="'+col.c+'" stroke="#fff" stroke-width="5" aria-hidden="true">'+SH[kind]+'</svg>';
     el.setAttribute('role','button');el.setAttribute('aria-label',col.n+' '+kind);
-    const s={el,col,kind,size,x:c*cw+(cw-size)*(.2+Math.random()*.6),y:top+r*ch+(ch-size)*(.2+Math.random()*.6),vx:(Math.random()-.5)*vm*8,vy:(Math.random()-.5)*vm*8,t:Math.random()*6};
+    const s={el,col,kind,size,x:c*cw+(cw-size)*(.2+Math.random()*.6),y:top+r*ch+(ch-size)*(.2+Math.random()*.6),vx:(Math.random()-.5)*vm*6,vy:(Math.random()-.5)*vm*6,t:Math.random()*6};
     const tap=ev=>{ev.preventDefault();ev.stopPropagation();hit(s)};
     if(window.PointerEvent)el.addEventListener('pointerdown',tap);else{el.addEventListener('touchstart',tap);el.addEventListener('mousedown',tap)}
     CG.appendChild(el);shapes.push(s)});
-  $('cswatch').style.background=t.c;$('ctext').textContent='Find something '+t.n+'!';
+  $('cswatch').style.background=t.c;$('ctext').textContent='Find all the '+t.n+'!';paintLeft();
   const pr=$('cprompt');pr.classList.remove('bump');void pr.offsetWidth;pr.classList.add('bump');
-  sayNow('Find something '+t.n+'!')}
+  sayNow('Find all the '+t.n+' ones!')}
+function paintLeft(){let h='';for(let i=0;i<need;i++)h+='<span style="display:inline-block;width:3vh;height:3vh;border-radius:50%;margin-left:.8vh;vertical-align:middle;border:.4vh solid '+target.c+';background:'+(i<got?target.c:'transparent')+'"></span>';$('cleft').innerHTML=h}
 function hit(s){
   if(busy||s.dead)return;
-  if(s.col.n===target.n){busy=true;s.dead=true;chime(true);s.el.classList.add('yay');found++;prog();
-    sayNow(rnd(['Yes! ','Well done! ','You found it! '])+s.col.n+' '+s.kind+'!');
-    setTimeout(()=>{if(!running)return;if(found>=FINDS)finish();else prompt()},1700)}
+  if(s.col.n===target.n){s.dead=true;chime(true);s.el.classList.add('yay');got++;total++;paintLeft();const left=need-got;
+    if(left>0){sayNow(s.col.n+' '+s.kind+'! '+(left===1?'One more!':left+' more!'))}
+    else{busy=true;found++;prog();sayNow(rnd(['Yes! ','Well done! ','Amazing! '])+'You found all the '+target.n+'!');
+      setTimeout(()=>{if(!running)return;if(found>=FINDS)finish();else prompt()},2000)}}
   else{chime(false);s.el.classList.remove('wig');void s.el.offsetWidth;s.el.classList.add('wig');sayNow('That\'s a '+s.col.n+' '+s.kind+'. Can you find '+target.n+'?')}}
 function frame(ts){if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;const W=CG.clientWidth,H=CG.clientHeight,top=H*.18,bot=H*.1;
   shapes.forEach(s=>{if(s.dead)return;s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
@@ -729,18 +732,18 @@ function frame(ts){if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000
   raf=requestAnimationFrame(frame)}
 function finish(){clearShapes();$('cprompt').style.visibility='hidden';if(window.noteGameRound)window.noteGameRound();const stop=!!(window.bubbleLockedUntil&&window.bubbleLockedUntil());
   $('cagain').style.display=stop?'none':'';$('cq').textContent=stop?'Time for a break!':'Play again?';
-  $('cscore').textContent='You found '+found+' colours!';$('cbtns').classList.remove('ready');$('cend').classList.add('open');
-  sayNow('All done! You found '+found+' colours!');
+  $('cscore').textContent='You found '+total+' things!';$('cbtns').classList.remove('ready');$('cend').classList.add('open');
+  sayNow('All done! You found '+total+' things!');
   clearTimeout(window.__cbt);window.__cbt=setTimeout(()=>{$('cbtns').classList.add('ready');sayNow(stop?'That\'s all for now. Time for a break!':'Want to play again?')},3500);
   clearTimeout(endT);endT=setTimeout(closeC,stop?12000:30000)}
-function startRound(){$('cprompt').style.visibility='';found=0;lastTarget=null;prog();$('cend').classList.remove('open');prompt()}
+function startRound(){$('cprompt').style.visibility='';found=0;total=0;lastTarget=null;prog();$('cend').classList.remove('open');prompt()}
 function openC(){if(window.bubbleLockedUntil&&window.bubbleLockedUntil())return;CG.classList.add('open');running=true;last=0;startRound();raf=requestAnimationFrame(frame)}
 function closeC(){clearTimeout(endT);running=false;cancelAnimationFrame(raf);CG.classList.remove('open');$('cend').classList.remove('open');clearShapes();try{speechSynthesis.cancel()}catch(e){}if(window.paintTiles)setTimeout(window.paintTiles,0)}
 window.openColourGame=openC;
 const cready=()=>$('cbtns').classList.contains('ready');
 $('cagain').addEventListener('click',()=>{if(cready()&&!(window.bubbleLockedUntil&&window.bubbleLockedUntil()))startRound()});
 $('cback').addEventListener('click',()=>{if(cready())closeC()});
-$('cprompt').addEventListener('click',()=>{if(target)sayNow('Find something '+target.n+'!')});
+$('cprompt').addEventListener('click',()=>{if(target)sayNow('Find all the '+target.n+' ones! '+(need-got)+' left.')});
 const ex=$('cexit');let ht=null;
 const down=e=>{e.preventDefault();ex.classList.add('hold');$('chint').classList.add('show');ht=setTimeout(()=>{ex.classList.remove('hold');$('chint').classList.remove('show');closeC()},800)};
 const up=()=>{clearTimeout(ht);ex.classList.remove('hold');setTimeout(()=>$('chint').classList.remove('show'),900)};
