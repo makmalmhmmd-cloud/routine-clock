@@ -166,6 +166,43 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 .tsel select{font-size:22px;font-weight:700;text-align:center;text-align-last:center;background:#fff;cursor:pointer}
 #amsg{color:#b3264e;font-size:14px;min-height:1.2em;margin:8px 0 0}
 </style>
+<style>
+.game{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;overflow:hidden;background:#ffe4ec;background:linear-gradient(#fff0f5,#ffd3e2 60%,#f7bcd3);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;display:none}
+.game.open{display:block}
+.bub{position:absolute;left:0;top:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#3a1f35;line-height:1;font-variant-numeric:tabular-nums;will-change:transform;cursor:pointer;box-shadow:inset 0 0 0 .6vmin rgba(255,255,255,.75),0 1vmin 2.4vmin rgba(122,59,110,.18)}
+.bub::after{content:"";position:absolute;left:18%;top:14%;width:26%;height:18%;border-radius:50%;background:rgba(255,255,255,.85);transform:rotate(-25deg)}
+.prt{position:absolute;left:0;top:0;width:2.4vmin;height:2.4vmin;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+#glast{position:absolute;left:0;right:0;bottom:4vh;text-align:center;font-weight:800;font-size:30vh;line-height:1;color:rgba(122,59,110,.13);pointer-events:none;font-variant-numeric:tabular-nums}
+#glast.bump{animation:gbump .35s ease}
+@keyframes gbump{40%{transform:scale(1.12)}}
+.gbtn{position:absolute;top:2.5vmin;width:56px;height:56px;border:0;border-radius:50%;background:rgba(255,255,255,.85);color:#7a3b6e;font:inherit;font-size:24px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 rgba(122,59,110,.2);z-index:3}
+#gexit{left:2.5vmin;overflow:hidden}
+#gexit span{position:relative;z-index:1}
+#gexit::before{content:"";position:absolute;left:0;bottom:0;width:100%;height:0;background:#ffb3c6;transition:height .1s linear}
+#gexit.hold::before{height:100%;transition:height .8s linear}
+#ghint{position:absolute;left:calc(2.5vmin + 64px);top:calc(2.5vmin + 16px);font-size:14px;color:#7a3b6e;opacity:0;transition:opacity .2s;pointer-events:none;z-index:3}
+#ghint.show{opacity:.9}
+#gopt{right:2.5vmin}
+.gpanel{position:absolute;right:2.5vmin;top:calc(2.5vmin + 66px);background:#fff;border-radius:18px;padding:16px;color:#3a1f35;box-shadow:0 8px 24px rgba(58,31,53,.2);z-index:4;display:none;width:300px;max-width:calc(100vw - 5vmin)}
+.gpanel.open{display:block}
+.gpanel b{display:block;font-size:16px;margin:4px 0 8px}
+.gpanel .grow{display:flex;flex-wrap:wrap;margin:0 -4px 10px}
+.gpanel button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid #e8c4d3;background:#fff0f5;color:#7a3b6e;padding:0 12px;margin:4px;cursor:pointer}
+.gpanel [aria-pressed=true]{background:#d6467e;color:#fff;border-color:#d6467e}
+</style>
+<div class="game" id="game" aria-label="Bubble pop numbers">
+  <div id="glast"></div>
+  <button class="gbtn" id="gexit" type="button" aria-label="Hold to go back to the clock"><span>✕</span></button>
+  <div id="ghint">Hold to go back</div>
+  <button class="gbtn" id="gopt" type="button" aria-label="Game options">⚙</button>
+  <div class="gpanel" id="gpanel">
+    <b>Numbers up to</b>
+    <div class="grow" id="grange"><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="30">30</button><button type="button" data-v="60">60</button></div>
+    <b>Order</b>
+    <div class="grow" id="gorder"><button type="button" data-v="seq">In order</button><button type="button" data-v="mix">Mixed</button><button type="button" data-v="five">Fives (clock)</button></div>
+  </div>
+</div>
+
 <div class="dlg" id="mdlg" role="dialog" aria-modal="true" aria-labelledby="mdlgt">
   <div class="box menu">
     <button type="button" class="x" data-close aria-label="Close">✕</button>
@@ -173,6 +210,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
     <button type="button" class="mi" id="m-add"><span>➕</span><b>Add activity</b><i>New time, picture and name</i></button>
     <button type="button" class="mi" id="m-edit"><span>📝</span><b>Edit activities</b><i>Change times, rename or delete</i></button>
     <button type="button" class="mi" id="m-prof"><span>🖼️</span><b>Title, photo and sound</b><i>Heading, child's picture, read-aloud</i></button>
+    <button type="button" class="mi" id="m-game"><span>🎈</span><b>Bubble pop numbers</b><i>Pop bubbles and count up to 60</i></button>
     <button type="button" class="mi" id="m-fs"><span>⛶</span><b id="m-fsl">Full screen</b><i>Hide the browser bars</i></button>
   </div>
 </div>
@@ -438,6 +476,85 @@ try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthe
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 let lastT=0,lastP=null;document.addEventListener('touchend',e=>{const p=e.target.closest('.panel');const n=Date.now();if(p&&p===lastP&&n-lastT<350){e.preventDefault();p.click()}lastT=n;lastP=p},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
+/* ---------- bubble pop numbers ---------- */
+(function(){
+const G=$('game'),GL=$('glast');
+const GK='bubble-pop-cfg';
+let cfg={max:60,order:'seq'};try{const c=JSON.parse(localStorage.getItem(GK));if(c&&c.max)cfg=Object.assign(cfg,c)}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem(GK,JSON.stringify(cfg))}catch(e){}};
+const COLS=['#ffb3c6','#ffcba4','#fff1a8','#bde3d4','#a7d3e8','#d5b8e8'];
+const colFor=n=>COLS[Math.floor((n-1)/10)%COLS.length];
+let bubs=[],prts=[],raf=0,last=0,spawnT=0,nextN=1,running=false,actx=null,q=0;
+function W(){return G.clientWidth}function H(){return G.clientHeight}
+function pickN(){
+  if(cfg.order==='five'){const n=nextN;nextN=nextN+5>60?5:nextN+5;return n}
+  if(cfg.order==='mix')return 1+Math.floor(Math.random()*cfg.max);
+  const n=nextN;nextN=nextN>=cfg.max?1:nextN+1;return n}
+function spawn(){
+  const vm=Math.min(W(),H())/100,size=vm*(20+Math.random()*6);
+  const n=pickN(),el=document.createElement('div');
+  el.className='bub';el.textContent=n;el.style.width=el.style.height=size+'px';el.style.fontSize=(size*.44)+'px';
+  el.style.background='radial-gradient(circle at 35% 32%,rgba(255,255,255,.9) 0,rgba(255,255,255,.45) 30%,'+colFor(n)+' 72%)';
+  const b={el,n,size,x:Math.random()*(W()-size),y:H()+size*.2,vy:(H()*(.11+Math.random()*.06)),ph:Math.random()*6.28,amp:vm*(1.5+Math.random()*2.5),t:0};
+  const tap=ev=>{ev.preventDefault();ev.stopPropagation();pop(b)};
+  if(window.PointerEvent)el.addEventListener('pointerdown',tap);else{el.addEventListener('touchstart',tap);el.addEventListener('mousedown',tap)}
+  G.insertBefore(el,GL.nextSibling);bubs.push(b)}
+function blip(n){
+  try{if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC()}
+    if(actx.state==='suspended')actx.resume();
+    const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime,f=520+((n*37)%400);
+    o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.45,t+.18);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.25)}catch(e){}}
+function say(n){
+  if(PR.sound===false)return;
+  try{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return;
+    if(q>=4){ss.cancel();q=0}
+    const u=new SpeechSynthesisUtterance(String(n));const vs=ss.getVoices();
+    const v=vs.find(v=>/^en[-_](GB|AU|US)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=1;u.pitch=1.2;
+    q++;u.onend=u.onerror=()=>{q=Math.max(0,q-1)};ss.speak(u)}catch(e){}}
+function burst(b,big){
+  const cx=b.x+b.size/2,cy=b.y+b.size/2,k=big?26:10;
+  for(let i=0;i<k;i++){const el=document.createElement('div');el.className='prt';
+    el.style.background=big?COLS[i%COLS.length]:colFor(b.n);if(big){el.style.width=el.style.height=(Math.min(W(),H())*.03)+'px'}
+    const a=Math.random()*6.28,s=(big?.9:.45)*Math.min(W(),H())*(0.6+Math.random()*.6);
+    G.appendChild(el);prts.push({el,x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(big?200:60),life:big?1.2:.5,t:0})}}
+function pop(b){
+  if(b.dead)return;b.dead=true;b.el.remove();bubs=bubs.filter(x=>x!==b);
+  blip(b.n);say(b.n);burst(b,b.n%10===0);
+  GL.textContent=b.n;GL.classList.remove('bump');void GL.offsetWidth;GL.classList.add('bump')}
+function frame(ts){
+  if(!running)return;const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
+  spawnT-=dt;if(spawnT<=0&&bubs.length<9){spawn();spawnT=.6+Math.random()*.45}
+  bubs.forEach(b=>{b.t+=dt;b.y-=b.vy*dt;const x=b.x+Math.sin(b.t*1.6+b.ph)*b.amp;
+    b.el.style.transform='translate('+x+'px,'+b.y+'px)';if(b.y<-b.size){b.dead=true;b.el.remove()}});
+  bubs=bubs.filter(b=>!b.dead);
+  prts.forEach(p=>{p.t+=dt;p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const o=Math.max(0,1-p.t/p.life);
+    p.el.style.transform='translate('+p.x+'px,'+p.y+'px) scale('+(0.5+o)+')';p.el.style.opacity=o;if(p.t>=p.life){p.el.remove();p.dead=true}});
+  prts=prts.filter(p=>!p.dead);
+  raf=requestAnimationFrame(frame)}
+function paintCfg(){
+  document.querySelectorAll('#grange button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.max)));
+  document.querySelectorAll('#gorder button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.order)))}
+function resetSeq(){nextN=cfg.order==='five'?5:1}
+function openGame(){G.classList.add('open');running=true;last=0;spawnT=0;resetSeq();GL.textContent='';paintCfg();raf=requestAnimationFrame(frame)}
+function closeGame(){running=false;cancelAnimationFrame(raf);G.classList.remove('open');$('gpanel').classList.remove('open');
+  bubs.forEach(b=>b.el.remove());prts.forEach(p=>p.el.remove());bubs=[];prts=[];try{speechSynthesis.cancel()}catch(e){}q=0}
+window.openGame=openGame;
+$('gopt').addEventListener('click',()=>{$('gpanel').classList.toggle('open');paintCfg()});
+$('grange').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.max=+b.dataset.v;if(cfg.order==='five')cfg.order='seq';saveCfg();resetSeq();paintCfg()});
+$('gorder').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.order=b.dataset.v;if(cfg.order==='five')cfg.max=60;saveCfg();resetSeq();paintCfg()});
+const ex=$('gexit');let ht=null;
+const down=e=>{e.preventDefault();ex.classList.add('hold');$('ghint').classList.add('show');ht=setTimeout(()=>{ex.classList.remove('hold');$('ghint').classList.remove('show');closeGame()},800)};
+const up=()=>{clearTimeout(ht);ex.classList.remove('hold');setTimeout(()=>$('ghint').classList.remove('show'),900)};
+if(window.PointerEvent){ex.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(t=>ex.addEventListener(t,up))}
+else{ex.addEventListener('touchstart',down);ex.addEventListener('touchend',up);ex.addEventListener('mousedown',down);ex.addEventListener('mouseup',up)}
+ex.addEventListener('keydown',e=>{if(e.key==='Enter')closeGame()});
+document.addEventListener('visibilitychange',()=>{if(!G.classList.contains('open'))return;if(document.hidden){running=false;cancelAnimationFrame(raf)}else if(!running){running=true;last=0;raf=requestAnimationFrame(frame)}});
+})();
+
+$('m-game').onclick=fromMenu(()=>openGame());
 showProfile();tick();setInterval(tick,15000);
 let wl=null;const keepAwake=async()=>{try{if(!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};
 keepAwake();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tick();keepAwake()}});document.addEventListener('pointerdown',keepAwake,{once:true});
