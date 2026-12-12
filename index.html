@@ -192,7 +192,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 .pav{width:84px;height:84px;border-radius:50%;overflow:hidden;background:#ffe9f1;flex:none;border:3px solid #f3dbe5}
 .pav img,.pav svg{width:100%;height:100%;object-fit:cover;display:block}
 .btnl{font-size:16px;min-height:44px;border-radius:12px;border:1px solid #e8c4d3;background:#fff0f5;color:#7a3b6e;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center}
-#psil [aria-pressed=true]{background:#d6467e;color:#fff;border-color:#d6467e}
+#lrounds [aria-pressed=true],#lrest [aria-pressed=true],#psil [aria-pressed=true]{background:#d6467e;color:#fff;border-color:#d6467e}
 .box.menu{width:min(460px,100%);padding-bottom:20px}
 .box .mi{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin-top:10px;border-radius:14px;min-height:64px}
 .mi span{grid-row:1/3;font-size:26px;text-align:center}
@@ -255,10 +255,6 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
     <div class="grow" id="grange"><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="30">30</button><button type="button" data-v="60">60</button></div>
     <b>Order</b>
     <div class="grow" id="gorder"><button type="button" data-v="seq">In order</button><button type="button" data-v="mix">Mixed</button><button type="button" data-v="five">Fives (clock)</button></div>
-    <b>Games in a row</b>
-    <div class="grow" id="grounds"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div>
-    <b>Then rest for</b>
-    <div class="grow" id="grest"><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hr</button></div>
   </div>
 </div>
 
@@ -297,6 +293,19 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
   <div class="gend" id="cend"><div class="gcard"><div class="gtro" aria-hidden="true">🏆</div><h2>All done!</h2><p id="cscore"></p><div id="cbtns" class="cbtns"><div class="gq" id="cq">Play again?</div><button type="button" id="cagain" aria-label="Yes, play again"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" id="cback" aria-label="No, back to the clock"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div></div>
 </div>
 
+<div class="dlg" id="ldlg" role="dialog" aria-modal="true" aria-labelledby="ldlgt">
+  <div class="box menu">
+    <button type="button" class="x" data-close aria-label="Close">✕</button>
+    <h2 id="ldlgt">Game limits</h2>
+    <p>Applies to all games together. Toys is always available.</p>
+    <span class="lbl">Games in a row</span>
+    <div class="days" id="lrounds"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div>
+    <span class="lbl">Then rest for</span>
+    <div class="days" id="lrest"><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hr</button></div>
+    <p id="lstat" style="margin-top:16px"></p>
+    <div class="acts" style="margin-top:4px"><button type="button" id="lunlock">End the break now</button><span class="sp"></span><button type="button" class="go" data-close>Done</button></div>
+  </div>
+</div>
 <div class="dlg" id="mdlg" role="dialog" aria-modal="true" aria-labelledby="mdlgt">
   <div class="box menu">
     <button type="button" class="x" data-close aria-label="Close">✕</button>
@@ -304,6 +313,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
     <button type="button" class="mi" id="m-add"><span>➕</span><b>Add activity</b><i>New time, picture and name</i></button>
     <button type="button" class="mi" id="m-edit"><span>📝</span><b>Edit activities</b><i>Change times, rename or delete</i></button>
     <button type="button" class="mi" id="m-prof"><span>🖼️</span><b>Title, photo and sound</b><i>Heading, child's picture, read-aloud</i></button>
+    <button type="button" class="mi" id="m-lim"><span>⏳</span><b>Game limits</b><i>Games in a row and rest time</i></button>
     <button type="button" class="mi" id="m-game"><span>🎈</span><b>Bubble pop numbers</b><i>Pop bubbles and count up to 60</i></button>
     <button type="button" class="mi" id="m-fs"><span>⛶</span><b id="m-fsl">Full screen</b><i>Hide the browser bars</i></button>
   </div>
@@ -651,11 +661,8 @@ function frame(ts){
   raf=requestAnimationFrame(frame)}
 function paintCfg(){
   document.querySelectorAll('#grange button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.max)));
-  document.querySelectorAll('#gorder button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.order)));
-  document.querySelectorAll('#grounds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.rounds)));
-  document.querySelectorAll('#grest button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.rest)))}
-$('grounds').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.rounds=+b.dataset.v;saveCfg();paintCfg()});
-$('grest').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;cfg.rest=+b.dataset.v;saveCfg();paintCfg()});
+  document.querySelectorAll('#gorder button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.order)));}
+window.gameLimits={get:()=>({rounds:cfg.rounds||3,rest:cfg.rest||30}),set:(k,v)=>{cfg[k]=v;saveCfg()},unlock:()=>{PL.until=0;PL.count=0;savePL();if(window.paintTiles)window.paintTiles()},played:()=>{const n=Date.now();return n-PL.last>10*60000?0:PL.count}};
 function resetSeq(){spawned=0;popped=0;done=false;clearTimeout(endT);$('gend').classList.remove('open');$('gbar').style.width='0';bubs.forEach(b=>{b.dead=true;b.el.remove()});bubs=[];GL.textContent='';spawnT=.3}
 function finish(){done=true;const t=total();noteRound();const stop=!!lockedUntil();
   $('gagain').style.display=stop?'none':'';$('gend').querySelector('.gq').textContent=stop?'Time for a break!':'Play again?';
@@ -753,6 +760,12 @@ document.addEventListener('visibilitychange',()=>{if(!CG.classList.contains('ope
 })();
 
 $('m-game').onclick=fromMenu(()=>openGame());
+function paintLim(){const g=gameLimits.get();document.querySelectorAll('#lrounds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===g.rounds)));document.querySelectorAll('#lrest button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===g.rest)));
+  const u=bubbleLockedUntil();$('lunlock').style.display=u?'':'none';$('lstat').textContent=u?'On a break until '+backAt(u).txt+'.':('Games played in a row so far: '+gameLimits.played()+' of '+g.rounds+'.')}
+$('lrounds').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;gameLimits.set('rounds',+b.dataset.v);paintLim()});
+$('lrest').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;gameLimits.set('rest',+b.dataset.v);paintLim()});
+$('lunlock').addEventListener('click',()=>{gameLimits.unlock();paintLim()});
+$('m-lim').onclick=fromMenu(()=>{paintLim();$('ldlg').classList.add('open')});
 function tilePop(el,text){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{if(PR.sound!==false&&window.speechSynthesis){if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=1.15;u.rate=.92;speechSynthesis.speak(u)}}catch(e){}}
 function backAt(ts){const d=new Date(ts),h=d.getHours(),m=d.getMinutes();return {txt:(h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM'),say:timeWords(h*60+m)}}
 window.paintTiles=function(){const u=window.bubbleLockedUntil?window.bubbleLockedUntil():0;[['tgame','tgback','Bubble pop'],['tcol','tcback','Colours']].forEach(([id,bid,nm])=>{const t=$(id);t.classList.toggle('off',!!u);$(bid).textContent=u?'Back at '+backAt(u).txt:'';t.setAttribute('aria-label',u?nm+' is resting until '+backAt(u).txt:nm)})};
