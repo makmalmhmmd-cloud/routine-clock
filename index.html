@@ -390,6 +390,9 @@ img,svg{-webkit-user-drag:none}
 #lstars{position:absolute;right:2.5vmin;top:2.5vmin;height:56px;box-sizing:border-box;padding:0 18px;border-radius:28px;background:#fff;box-shadow:0 2px 0 rgba(122,59,110,.2);display:flex;align-items:center;font-weight:800;font-size:26px;z-index:3}
 #lstars.bump{animation:gbump .5s ease}
 .lpick .lname{padding:0 3vh;white-space:nowrap}
+.lpick button.done{background:#ece6ea;box-shadow:none;cursor:default}
+.lpick button.nx{animation:lnx 1.4s ease-in-out infinite;box-shadow:0 0 0 4px #3cb371,0 .8vh 0 rgba(59,90,160,.14)}
+@keyframes lnx{50%{transform:scale(1.08)}}
 .lpick .lname span:first-child{font-size:.7em;margin-right:.35em}
 .lnrow{margin-top:14px;padding:12px 14px;border-radius:14px;background:#effaf2}
 .lnrow .f{margin-top:6px}
@@ -434,7 +437,7 @@ img,svg{-webkit-user-drag:none}
       <div class="gitem"><span class="gic" style="background:#a7d3e8"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="40" height="40" rx="6" fill="#fff" stroke="#3a1f35" stroke-width="3"/><path d="M12 42c6-10 12-4 16-12s10-6 12-12" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/><g transform="rotate(40 46 40)"><rect x="40" y="16" width="11" height="34" rx="2" fill="#3b82f6" stroke="#3a1f35" stroke-width="2.5"/></g></svg></span><span class="gtx"><b>Colouring</b><i>Pick a picture, tap to fill it with colour and add stickers.</i></span><button type="button" class="go" data-play="draw">Play</button></div>
     <div class="gitem"><span class="gic" style="background:#bfe6c9"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 54L28 12L44 54M18.5 38H37.5" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 54L28 12L44 54M18.5 38H37.5" fill="none" stroke="#3cb371" stroke-width="3.5" stroke-dasharray=".1 6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="54" r="4.5" fill="#3cb371"/><polygon points="50,6 52.9,12.2 59.5,12.9 54.5,17.3 56,23.8 50,20.4 44,23.8 45.5,17.3 40.5,12.9 47.1,12.2" fill="#f5c518" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span class="gtx"><b>Letters</b><i>Trace big and small letters, Aa to Zz, and your child's name. Each one earns stars.</i></span><button type="button" class="go" data-play="letters">Play</button></div>
     </div>
-    <div class="lnrow"><label class="lbl" for="lnamein" style="margin-top:0">Child's name for Letters</label><input class="f" id="lnamein" maxlength="12" placeholder="e.g. Aisha" autocomplete="off"><small id="lnamehint">Shows as the first choice in Letters, with a capital first letter and small letters after.</small></div>
+    <div class="lnrow"><label class="lbl" for="lnamein" style="margin-top:0">Child's name for Letters</label><input class="f" id="lnamein" maxlength="12" placeholder="e.g. Aisha" autocomplete="off"><button type="button" id="lreset" style="margin-top:10px">Start letters over</button><small id="lnamehint">Shows as the first choice in Letters, with a capital first letter and small letters after.</small></div>
     <p id="glock" style="margin-top:14px"></p>
     <div class="acts" style="margin-top:4px"><button type="button" id="g2lim">Game limits</button><span class="sp"></span><button type="button" class="go" data-close>Done</button></div>
   </div>
@@ -1033,8 +1036,8 @@ R:PB.concat([[M(46,52),L(76,88)]]),
 S:[[A(50,31,23,19,-25,-270),A(50,69,25,19,-90,155)]],
 T:[[M(20,12),L(80,12)],[M(50,12),L(50,88)]],
 U:[[M(26,12),L(26,60),A(50,60,24,28,180,0),L(74,12)]],
-V:[[M(22,12),L(50,88),L(78,12)]],
-W:[[M(14,12),L(30,88),L(50,38),L(70,88),L(86,12)]],
+V:[[M(22,12),L(50,88)],[M(78,12),L(50,88)]],
+W:[[M(14,12),L(30,88)],[M(50,38),L(30,88)],[M(50,38),L(70,88)],[M(86,12),L(70,88)]],
 X:[[M(24,12),L(76,88)],[M(76,12),L(24,88)]],
 Y:[[M(24,12),L(50,50)],[M(76,12),L(50,50),L(50,88)]],
 Z:[[M(24,12),L(76,12),L(24,88),L(76,88)]]};
@@ -1062,8 +1065,8 @@ r:[[M(8,40),L(8,70)],[M(8,54),A(20,54,12,12,180,300)]],
 s:[[A(22,47.5,11,7.5,-25,-270),A(22,62.5,12,7.5,-90,155)]],
 t:[[M(18,18),L(18,64),A(25,64,7,6,180,90)],[M(8,40),L(30,40)]],
 u:[[M(8,40),L(8,58),A(20,58,12,12,180,0),L(32,40)],[M(32,40),L(32,70)]],
-v:[[M(6,40),L(20,70),L(34,40)]],
-w:[[M(4,40),L(13,70),L(24,48),L(35,70),L(44,40)]],
+v:[[M(6,40),L(20,70)],[M(34,40),L(20,70)]],
+w:[[M(4,40),L(13,70)],[M(24,48),L(13,70)],[M(24,48),L(35,70)],[M(44,40),L(35,70)]],
 x:[[M(8,40),L(32,70)],[M(32,40),L(8,70)]],
 y:[[M(8,40),L(20,66)],[M(32,40),L(14,92)]],
 z:[[M(8,40),L(32,40),L(8,70),L(32,70)]]};
@@ -1087,21 +1090,25 @@ function makeCard(chars,cols){let ox=0;const gl=[];chars.split('').forEach((c,i)
   const st=[];gl.forEach((g,gi)=>g.strokes.forEach(s=>{s.g=gi;st.push(s)}));return {glyphs:gl,strokes:st,w:ox-SP}}
 function pathD(p,upto){let d='M'+p[0][0].toFixed(1)+' '+p[0][1].toFixed(1);for(let i=1;i<=upto;i++)d+='L'+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1);return d}
 let store={};try{store=JSON.parse(localStorage.getItem('letters-play')||'{}')||{}}catch(e){}
-if(!store.done)store.done={};if(!store.stars)store.stars=0;if(typeof store.name!=='string')store.name='';
+if(!store.done)store.done={};if(!store.stars)store.stars=0;if(typeof store.name!=='string')store.name='';if(!Array.isArray(store.cycle))store.cycle=[];
 function save(){try{localStorage.setItem('letters-play',JSON.stringify(store))}catch(e){}}
 function cleanName(v){v=String(v||'').replace(/[^A-Za-z]/g,'').slice(0,10);return v?v.charAt(0).toUpperCase()+v.slice(1).toLowerCase():''}
+window.lettersReset=()=>{store.cycle=[];save()};
 window.lettersName={get:()=>store.name,set:v=>{store.name=cleanName(v);save();return store.name}};
 function sayNow(t){if(PR.sound===false)return;try{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return;if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1.2;ss.speak(u)}catch(e){}}
 let actx=null;
 function blip(f,len){try{if(!actx){actx=window.__actx;if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();window.__actx=actx}}if(actx.state==='suspended')actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.4,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+len+.05)}catch(e){}}
 function starPts(x,y,r){let s='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;s+=(x+rr*Math.cos(a)).toFixed(2)+','+(y+rr*Math.sin(a)).toFixed(2)+' '}return s}
 function spoken(c){return c>='A'&&c<='Z'?'big '+c:'small '+c}
-let mode='abc',seq=[],li=0,card=null,strokes=[],si=0,k=0,tracing=false,busy=false,roundStars=0,endT=null,idleT=null,ghostRaf=0,nextT=null,lastHint=0;
+let sessionCards=0,sessionDone=[],mode='abc',seq=[],li=0,card=null,strokes=[],si=0,k=0,tracing=false,busy=false,roundStars=0,endT=null,idleT=null,ghostRaf=0,nextT=null,lastHint=0;
 function setStars(){$('lsn').textContent=store.stars}
-function showPick(){clearAll();$('ltitle').textContent='Which letter?';$('lwork').classList.remove('on');$('lpick').style.display='';
-  let h=store.name?'<button type="button" class="lname" data-name="1" aria-label="Write your name, '+store.name+'"><span aria-hidden="true">✏️</span> '+store.name.split('').map((c,i)=>'<span style="color:'+COLS[i%COLS.length]+'">'+c+'</span>').join('')+(store.done['#name']?'<i aria-hidden="true">⭐</i>':'')+'</button>':'';
-  h+=ABC.split('').map((c,i)=>'<button type="button" data-l="'+i+'" aria-label="Letter '+c+'" style="color:'+COLS[i%COLS.length]+'">'+c+c.toLowerCase()+(store.done[c]?'<i aria-hidden="true">⭐</i>':'')+'</button>').join('');
-  $('lpick').innerHTML=h;setStars();fitL();sayNow(store.name?'Do you want to write your name, or pick a letter?':'Which letter do you want to write?')}
+function nextSuggest(){for(let i=0;i<26;i++)if(store.cycle.indexOf(ABC[i])<0)return i;return -1}
+function showPick(msg){clearAll();card=null;$('ltitle').textContent=msg?'Pick the next letter':'Which letter?';$('lwork').classList.remove('on');$('lpick').style.display='';
+  const nx=nextSuggest();
+  let h=store.name?'<button type="button" class="lname" data-name="1" aria-label="Write your name, '+store.name+'"><span aria-hidden="true">✏️</span> '+store.name.split('').map((c,i)=>'<span style="color:'+COLS[i%COLS.length]+'">'+c+'</span>').join('')+'</button>':'';
+  h+=ABC.split('').map((c,i)=>{const d=store.cycle.indexOf(c)>=0;return '<button type="button" data-l="'+i+'" class="'+(d?'done':(i===nx&&store.cycle.length?'nx':''))+'"'+(d?' aria-disabled="true" aria-label="Letter '+c+', done"':' aria-label="Letter '+c+'"')+' style="color:'+(d?'#a99aa3':COLS[i%COLS.length])+'">'+c+c.toLowerCase()+(d?'<i aria-hidden="true">⭐</i>':'')+'</button>'}).join('');
+  $('lpick').innerHTML=h;setStars();fitL();
+  sayNow(msg||(store.name?'Do you want to write your name, or pick a letter?':'Which letter do you want to write?'))}
 function fitL(){if(!LG.classList.contains('open'))return;const W=window.innerWidth,H=window.innerHeight,top=Math.max(56,Math.round(H*.12));
   document.querySelector('.ltop').style.height=top+'px';$('lwork').style.top=top+'px';$('lpick').style.top=top+'px';
   const avail=H-top-Math.round(H*.04),land=W>=H*1.1,named=mode==='name';
@@ -1115,7 +1122,7 @@ function fitL(){if(!LG.classList.contains('open'))return;const W=window.innerWid
   if(nb){nb.style.height=Math.floor(pb)+'px';nb.style.width=Math.floor(Math.min(W*.9,Math.max(pb*2+gm,pb*.42*(store.name.length+2))))+'px';nb.style.fontSize=Math.floor(pb*.46)+'px'}}
 window.addEventListener('resize',()=>setTimeout(fitL,50));
 function clearAll(){clearTimeout(idleT);clearTimeout(nextT);cancelAnimationFrame(ghostRaf);tracing=false;busy=false}
-function startRound(i){mode='abc';seq=[i,(i+1)%26,(i+2)%26];li=0;roundStars=0;$('lpick').style.display='none';$('lwork').classList.add('on');startCard()}
+function startRound(i){mode='abc';seq=[i];li=0;roundStars=0;$('lpick').style.display='none';$('lwork').classList.add('on');startCard()}
 function startName(){if(!store.name)return;mode='name';seq=[0];li=0;roundStars=0;$('lpick').style.display='none';$('lwork').classList.add('on');startCard()}
 function startCard(){clearAll();si=0;k=0;
   if(mode==='name'){card=makeCard(store.name,COLS);$('ltitle').textContent='Write your name';}
@@ -1127,12 +1134,12 @@ function startCard(){clearAll();si=0;k=0;
   nextT=setTimeout(demo,2200);idle()}
 function render(){let h='';const x0=-6,x1=card.w+6;
   h+='<line x1="'+x0+'" y1="10" x2="'+x1+'" y2="10" stroke="#cfe0f5" stroke-width=".8"/><line x1="'+x0+'" y1="40" x2="'+x1+'" y2="40" stroke="#cfe0f5" stroke-width=".8" stroke-dasharray="3 3"/><line x1="'+x0+'" y1="70" x2="'+x1+'" y2="70" stroke="#9cbbe3" stroke-width="1.1"/><line x1="'+x0+'" y1="92" x2="'+x1+'" y2="92" stroke="#cfe0f5" stroke-width=".8"/>';
-  strokes.forEach(s=>{h+='<path d="'+pathD(s.pts,s.pts.length-1)+'" fill="none" stroke="#e9d3df" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'});
-  strokes.forEach(s=>{h+='<path d="'+pathD(s.pts,s.pts.length-1)+'" fill="none" stroke="#fbf3f7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'});
-  for(let j=0;j<si;j++){const s=strokes[j];h+='<path d="'+pathD(s.pts,s.pts.length-1)+'" fill="none" stroke="'+s.col+'" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>'}
+  strokes.forEach(s=>{h+='<path d="'+pathD(s.pts,s.pts.length-1)+'" fill="none" stroke="#e9d3df" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>'});
+  strokes.forEach(s=>{h+='<path d="'+pathD(s.pts,s.pts.length-1)+'" fill="none" stroke="#fbf3f7" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/>'});
+  for(let j=0;j<si;j++){const s=strokes[j];h+='<path d="'+pathD(s.pts,s.pts.length-1)+'" fill="none" stroke="'+s.col+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'}
   const cur=strokes[si];
-  if(cur){h+='<path id="lprog" d="" fill="none" stroke="'+cur.col+'" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>';
-    h+='<g id="ldots">'+cur.dots.map((d,j)=>'<g id="ld'+j+'"><circle cx="'+d.x.toFixed(1)+'" cy="'+d.y.toFixed(1)+'" r="1.3" fill="#b993ab"/></g>').join('')+'</g>';
+  if(cur){h+='<path id="lprog" d="" fill="none" stroke="'+cur.col+'" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>';
+    h+='<g id="ldots">'+cur.dots.map((d,j)=>'<g id="ld'+j+'"><circle cx="'+d.x.toFixed(1)+'" cy="'+d.y.toFixed(1)+'" r="1.5" fill="#b993ab"/></g>').join('')+'</g>';
     const d0=cur.dots[0],d1=cur.dots[1]||d0,ang=Math.atan2(d1.y-d0.y,d1.x-d0.x),ca=Math.cos(ang),sa=Math.sin(ang),tri=[[-2,-1.7],[2.9,0],[-2,1.7],[-1,0]].map(q=>(d0.x+q[0]*ca-q[1]*sa).toFixed(2)+','+(d0.y+q[0]*sa+q[1]*ca).toFixed(2)).join(' ');
     h+='<g id="lstart"><circle cx="'+d0.x.toFixed(1)+'" cy="'+d0.y.toFixed(1)+'" r="5" fill="none" stroke="#3cb371" stroke-width="1.4"><animate attributeName="r" values="5;8.5;5" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="1.2s" repeatCount="indefinite"/></circle><circle cx="'+d0.x.toFixed(1)+'" cy="'+d0.y.toFixed(1)+'" r="4.4" fill="#3cb371"/><polygon points="'+tri+'" fill="#fff"/></g>'}
   h+='<circle id="lghost" r="3.6" fill="'+(cur?cur.col:'#3b82f6')+'" opacity="0" stroke="#fff" stroke-width="1"/>';
@@ -1142,7 +1149,7 @@ function demo(){cancelAnimationFrame(ghostRaf);const cur=strokes[si];if(!cur||bu
 function idle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(busy||tracing){idle();return}sayNow(k===0?'Put your finger on the green dot, and follow the dots.':'Keep going! Follow the dots.');demo();idle()},9000)}
 function pt(ev){const e=ev.touches&&ev.touches[0]?ev.touches[0]:(ev.changedTouches&&ev.changedTouches[0]?ev.changedTouches[0]:ev);const p=SV.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(SV.getScreenCTM().inverse());return {x:r.x,y:r.y}}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function reach(j){const d=strokes[si].dots[j],g=$('ld'+j);if(g)g.innerHTML='<polygon points="'+starPts(d.x,d.y,2.6)+'" fill="#f5c518" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/>';blip(500+Math.min(j,24)*28,.12)}
+function reach(j){const d=strokes[si].dots[j],g=$('ld'+j);if(g)g.innerHTML='<polygon points="'+starPts(d.x,d.y,2.9)+'" fill="#f5c518" stroke="#fff" stroke-width=".5" stroke-linejoin="round"/>';blip(500+Math.min(j,24)*28,.12)}
 function onDown(ev){if(ev.cancelable)ev.preventDefault();if(busy||!strokes[si])return;const p=pt(ev),cur=strokes[si];
   if(dist(p,cur.dots[k])<12||(k>0&&dist(p,cur.dots[k-1])<10)){tracing=true;cancelAnimationFrame(ghostRaf);const g=$('lghost');if(g)g.setAttribute('opacity',0);if(k===0){const s=$('lstart');if(s)s.style.display='none'}check(p)}
   else{const now=Date.now();if(now-lastHint>3500){lastHint=now;sayNow(k===0?'Start at the green dot!':'Carry on from the last star!');demo()}}}
@@ -1163,25 +1170,30 @@ function cardDone(){clearTimeout(idleT);render();const gain=mode==='name'?3:1;ro
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.22),i*120));
   if(mode==='name'){store.done['#name']=(store.done['#name']||0)+1;save();setStars();
     setTimeout(()=>sayNow('Yay! You wrote your name! '+store.name.split('').join(', ')+'. '+store.name+'! You got three stars!'),300);
-    nextT=setTimeout(finish,5200);return}
+    nextT=setTimeout(()=>afterCard(store.name),5200);return}
   const ch=ABC[seq[li]],col=COLS[seq[li]%COLS.length];store.done[ch]=(store.done[ch]||0)+1;save();setStars();
   const w=WORDS[ch];$('lem').textContent=w[1];
   $('lwtxt').innerHTML=ch==='X'?'<span style="color:'+col+'">X</span> is in fo<span style="color:'+col+'">x</span>':'<span style="color:'+col+'">'+ch+'</span> is for '+w[0];
   $('lword').classList.add('show');
   setTimeout(()=>sayNow('Yay! You wrote big '+ch+' and small '+ch.toLowerCase()+'! '+(ch==='X'?'X is in fox!':ch+' is for '+w[0]+'!')),300);
-  nextT=setTimeout(()=>{li++;if(li<seq.length)startCard();else finish()},4600)}
-function finish(){clearAll();if(window.noteGameRound)window.noteGameRound();const stop=!!(window.bubbleLockedUntil&&window.bubbleLockedUntil());
-  if(mode==='name'){$('lbig').innerHTML=store.name.split('').map((c,i)=>'<span style="color:'+COLS[i%COLS.length]+'">'+c+'</span>').join('');$('lscore').textContent='You wrote your name and got 3 stars!';
-    sayNow('Super writing, '+store.name+'!')}
-  else{const ls=seq.map(i=>ABC[i]);$('lbig').innerHTML=ls.map(c=>'<span style="color:'+COLS[ABC.indexOf(c)%COLS.length]+'">'+c+c.toLowerCase()+'</span>').join(' ');
-    $('lscore').textContent='You wrote '+ls[0]+', '+ls[1]+' and '+ls[2]+' and got '+roundStars+' stars!';sayNow('Super writing! You wrote '+ls[0]+', '+ls[1]+' and '+ls[2]+'!')}
-  $('lagain').style.display=stop?'none':'';$('lq').textContent=stop?'Time for a break!':'Write more?';$('lcbtns').classList.remove('ready');$('lend').classList.add('open');
-  clearTimeout(window.__lbt);window.__lbt=setTimeout(()=>{$('lcbtns').classList.add('ready');sayNow(stop?'That\'s all for now. Time for a break!':'Do you want to write some more?')},3500);
-  clearTimeout(endT);endT=setTimeout(closeL,stop?12000:30000)}
+  nextT=setTimeout(()=>afterCard(ch),4600)}
+function afterCard(what){sessionCards++;sessionDone.push(what);
+  if(mode==='abc'&&store.cycle.indexOf(what)<0){store.cycle.push(what);save()}
+  if(sessionCards%3===0&&window.noteGameRound){window.noteGameRound()}
+  if(window.bubbleLockedUntil&&window.bubbleLockedUntil()){finish();return}
+  if(store.cycle.length>=26){store.cycle=[];save();showPick('Wow! You wrote every letter from A to Z! Let\'s start again. Pick a letter!');return}
+  const nx=nextSuggest();showPick('Great job! Pick the next letter.'+(nx>=0&&store.cycle.length?' How about '+ABC[nx]+'?':''))}
+function finish(){clearAll();const shown=sessionDone.slice(-5);
+  $('lbig').innerHTML=shown.map(w=>w.length>1?w.split('').map((c,i)=>'<span style="color:'+COLS[i%COLS.length]+'">'+c+'</span>').join(''):'<span style="color:'+COLS[ABC.indexOf(w)%COLS.length]+'">'+w+w.toLowerCase()+'</span>').join(' ');
+  $('lscore').textContent='You got '+store.stars+' stars so far!';
+  $('lagain').style.display='none';$('lq').textContent='Time for a break!';$('lcbtns').classList.remove('ready');$('lend').classList.add('open');
+  sayNow('Super writing! You did so well.');
+  clearTimeout(window.__lbt);window.__lbt=setTimeout(()=>{$('lcbtns').classList.add('ready');sayNow('That\'s all for now. Time for a break!')},3500);
+  clearTimeout(endT);endT=setTimeout(closeL,12000)}
 if(window.PointerEvent){SV.addEventListener('pointerdown',e=>{try{SV.setPointerCapture(e.pointerId)}catch(x){}onDown(e)});SV.addEventListener('pointermove',onMove);SV.addEventListener('pointerup',onUp);SV.addEventListener('pointercancel',onUp)}
 else{SV.addEventListener('touchstart',onDown);SV.addEventListener('touchmove',onMove);SV.addEventListener('touchend',onUp);SV.addEventListener('mousedown',onDown);window.addEventListener('mousemove',onMove);window.addEventListener('mouseup',onUp)}
-$('lpick').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.name)startName();else startRound(+b.dataset.l)});
-function openL(){if(window.bubbleLockedUntil&&window.bubbleLockedUntil())return;LG.classList.add('open');$('lend').classList.remove('open');card=null;mode='abc';showPick()}
+$('lpick').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.name){startName();return}if(b.classList.contains('done')){sayNow('You already wrote that one! Pick a letter that is not grey.');return}startRound(+b.dataset.l)});
+function openL(){if(window.bubbleLockedUntil&&window.bubbleLockedUntil())return;LG.classList.add('open');$('lend').classList.remove('open');card=null;mode='abc';sessionCards=0;sessionDone=[];showPick()}
 function closeL(){clearAll();clearTimeout(endT);LG.classList.remove('open');$('lend').classList.remove('open');try{speechSynthesis.cancel()}catch(e){}if(window.paintTiles)setTimeout(window.paintTiles,0)}
 window.openLetterGame=openL;
 const lready=()=>$('lcbtns').classList.contains('ready');
@@ -1194,8 +1206,9 @@ if(window.PointerEvent){ex.addEventListener('pointerdown',down);['pointerup','po
 else{ex.addEventListener('touchstart',down);ex.addEventListener('touchend',up);ex.addEventListener('mousedown',down);ex.addEventListener('mouseup',up)}
 })();
 
-function paintGames(){if(window.lettersName){$('lnamein').value=lettersName.get();paintLN()}const u=bubbleLockedUntil();$('glock').textContent=u?'Games are on a break until '+backAt(u).txt+'. Play here still works for you to test.':''}
+function paintGames(){$('lreset').textContent='Start letters over';if(window.lettersName){$('lnamein').value=lettersName.get();paintLN()}const u=bubbleLockedUntil();$('glock').textContent=u?'Games are on a break until '+backAt(u).txt+'. Play here still works for you to test.':''}
 function paintLN(){const v=lettersName.get();$('lnamehint').textContent=v?'Shows in Letters as: '+v:'Shows as the first choice in Letters, with a capital first letter and small letters after.'}
+$('lreset').addEventListener('click',()=>{if(window.lettersReset){lettersReset();$('lreset').textContent='Done, all letters are fresh again'}});
 $('lnamein').addEventListener('input',()=>{lettersName.set($('lnamein').value);paintLN()});
 $('m-games').onclick=fromMenu(()=>{paintGames();$('gdlg').classList.add('open')});
 $('glist').addEventListener('click',ev=>{const b=ev.target.closest('[data-play]');if(!b)return;$('gdlg').classList.remove('open');const k=b.dataset.play;const saved=PL_bypass();({bubble:()=>openGame(),colour:()=>openColourGame(),draw:()=>openDrawGame(),letters:()=>openLetterGame()})[k]();saved()});
