@@ -1154,8 +1154,12 @@ function fitL(){if(!LG.classList.contains('open'))return;const W=window.innerWid
     let w=Math.min(mw,mh*ar);SV.style.width=Math.floor(w)+'px';SV.style.height=Math.floor(w/ar)+'px'}
   const btns=document.querySelectorAll('#lpick button[data-l]'),nb=$('lpick').querySelector('.lname'),n=26+(nb?2:0),gm=H*.02;let pb=0;
   for(let c=2;c<=n;c++){const r=Math.ceil(n/c),s=Math.min((W*.96)/c,(avail-6)/r)-gm;if(s>pb)pb=s}
-  btns.forEach(b=>{b.style.width=b.style.height=Math.floor(pb)+'px';b.style.fontSize=Math.floor(pb*.46)+'px'});
-  if(nb){nb.style.height=Math.floor(pb)+'px';nb.style.width=Math.floor(Math.min(W*.9,Math.max(pb*2+gm,pb*.42*(store.name.length+2))))+'px';nb.style.fontSize=Math.floor(pb*.46)+'px'}}
+  const lp=$('lpick'),apply=sz=>{btns.forEach(b=>{b.style.width=b.style.height=Math.floor(sz)+'px';b.style.fontSize=Math.floor(sz*.46)+'px'});
+    if(nb){nb.style.height=Math.floor(sz)+'px';nb.style.width=Math.floor(Math.min(W*.9,Math.max(sz*2+gm,sz*.42*(store.name.length+2))))+'px';nb.style.fontSize=Math.floor(sz*.46)+'px'}};
+  apply(pb);
+  /* shrink until every tile (and its shadow) fits under the title */
+  if(lp.style.display!=='none'){const room=lp.clientHeight-12;let guard=0;const rowsH=()=>{let t=1e9,bt=-1e9;lp.querySelectorAll('button').forEach(x=>{const r=x.getBoundingClientRect();if(r.top<t)t=r.top;if(r.bottom>bt)bt=r.bottom});return bt-t};
+    while(rowsH()>room&&guard<20){pb*=.94;apply(pb);guard++}}}
 window.addEventListener('resize',()=>setTimeout(fitL,50));
 function clearAll(){clearTimeout(idleT);clearTimeout(nextT);cancelAnimationFrame(ghostRaf);tracing=false;busy=false}
 function startRound(i){mode='abc';seq=[i];li=0;roundStars=0;$('lpick').style.display='none';$('lwork').classList.add('on');startCard()}
