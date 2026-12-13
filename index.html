@@ -1096,6 +1096,13 @@ function cleanName(v){v=String(v||'').replace(/[^A-Za-z]/g,'').slice(0,10);retur
 window.lettersReset=()=>{store.cycle=[];save()};
 window.lettersName={get:()=>store.name,set:v=>{store.name=cleanName(v);save();return store.name}};
 function sayNow(t){if(PR.sound===false)return;try{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return;if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1.2;ss.speak(u)}catch(e){}}
+/* speak, then run cb once the voice has really finished (with a safety timeout) */
+function sayThen(t,cb,gap){let done=false;const go=()=>{if(done)return;done=true;clearTimeout(nextT);nextT=setTimeout(cb,gap||700)};
+  clearTimeout(nextT);nextT=setTimeout(go,Math.max(6000,t.length*140));
+  if(PR.sound===false){clearTimeout(nextT);nextT=setTimeout(go,2500);return}
+  try{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance){clearTimeout(nextT);nextT=setTimeout(go,2500);return}
+    if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1.2;window.__lsu=u;
+    let started=false;u.onstart=()=>{started=true};u.onend=()=>{if(started||!ss.speaking)go()};u.onerror=()=>go();ss.speak(u)}catch(e){go()}}
 let actx=null;
 function blip(f,len){try{if(!actx){actx=window.__actx;if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();window.__actx=actx}}if(actx.state==='suspended')actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.4,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+len+.05)}catch(e){}}
 function starPts(x,y,r){let s='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;s+=(x+rr*Math.cos(a)).toFixed(2)+','+(y+rr*Math.sin(a)).toFixed(2)+' '}return s}
@@ -1169,14 +1176,12 @@ function cardDone(){clearTimeout(idleT);render();const gain=mode==='name'?3:1;ro
   const sb=$('lstars');sb.classList.remove('bump');void sb.offsetWidth;sb.classList.add('bump');
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>blip(f,.22),i*120));
   if(mode==='name'){store.done['#name']=(store.done['#name']||0)+1;save();setStars();
-    setTimeout(()=>sayNow('Yay! You wrote your name! '+store.name.split('').join(', ')+'. '+store.name+'! You got three stars!'),300);
-    nextT=setTimeout(()=>afterCard(store.name),5200);return}
+    const nm=store.name;nextT=setTimeout(()=>sayThen('Yay! You wrote your name! '+nm.split('').join(', ')+'. '+nm+'! You got three stars!',()=>afterCard(nm),900),300);return}
   const ch=ABC[seq[li]],col=COLS[seq[li]%COLS.length];store.done[ch]=(store.done[ch]||0)+1;save();setStars();
   const w=WORDS[ch];$('lem').textContent=w[1];
   $('lwtxt').innerHTML=ch==='X'?'<span style="color:'+col+'">X</span> is in fo<span style="color:'+col+'">x</span>':'<span style="color:'+col+'">'+ch+'</span> is for '+w[0];
   $('lword').classList.add('show');
-  setTimeout(()=>sayNow('Yay! You wrote big '+ch+' and small '+ch.toLowerCase()+'! '+(ch==='X'?'X is in fox!':ch+' is for '+w[0]+'!')),300);
-  nextT=setTimeout(()=>afterCard(ch),4600)}
+  nextT=setTimeout(()=>sayThen('Yay! You wrote big '+ch+' and small '+ch.toLowerCase()+'! '+(ch==='X'?'X is in fox!':ch+' is for '+w[0]+'!'),()=>afterCard(ch),900),300)}
 function afterCard(what){sessionCards++;sessionDone.push(what);
   if(mode==='abc'&&store.cycle.indexOf(what)<0){store.cycle.push(what);save()}
   if(sessionCards%3===0&&window.noteGameRound){window.noteGameRound()}
