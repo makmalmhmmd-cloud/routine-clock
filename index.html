@@ -455,6 +455,8 @@ img,svg{-webkit-user-drag:none}
   <div class="box menu">
     <button type="button" class="x" data-close aria-label="Close">✕</button>
     <h2 id="mdlgt">Settings</h2>
+    <button type="button" class="mi" id="m-skip"><span>⏩</span><b id="m-skipb">Start next now</b><i id="m-skipi">Finished early? Start the next activity now. Today only.</i></button>
+    <button type="button" class="mi" id="m-undo" style="display:none"><span>↩️</span><b>Back to plan</b><i>Undo today's early starts</i></button>
     <button type="button" class="mi" id="m-add"><span>➕</span><b>Add activity</b><i>New time, picture and name</i></button>
     <button type="button" class="mi" id="m-edit"><span>📝</span><b>Edit activities</b><i>Change times, rename or delete</i></button>
     <button type="button" class="mi" id="m-prof"><span>🖼️</span><b>Title, photo and sound</b><i>Heading, child's picture, read-aloud</i></button>
@@ -580,9 +582,12 @@ const SKY=[[0,'#2b1a3a'],[300,'#2b1a3a'],[390,'#7a4a78'],[450,'#ffc9d8'],[540,'#
 const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 function sky(m){for(let i=1;i<SKY.length;i++){const[a,c1]=SKY[i-1],[b,c2]=SKY[i];if(m<=b){const f=(m-a)/(b-a),x=hx(c1),y=hx(c2);return '#'+x.map((v,j)=>Math.round(v+(y[j]-v)*f).toString(16).padStart(2,'0')).join('')}}return SKY[0][1]}
 
+const MVKEY='rc-today-moves',dkey=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate();
+function getMoves(){try{const m=JSON.parse(localStorage.getItem(MVKEY)||'null');return m&&Array.isArray(m.list)?m:null}catch(e){return null}}
+function movesFor(day){const m=getMoves();return m&&m.date===dkey(day)?m.list:[]}
 function timeline(d){
   const segs=[];
-  [[shift(d,-1),-1440],[d,0],[shift(d,1),1440]].forEach(([day,off])=>listFor(day).forEach(it=>segs.push({it,s:mins(it.t)+off})));
+  [[shift(d,-1),-1440],[d,0],[shift(d,1),1440]].forEach(([day,off])=>{const mv=movesFor(day);listFor(day).forEach(it=>{const m=mv.find(x=>x.t===it.t&&x.n===it.n);segs.push({it,s:(m?m.at:mins(it.t))+off})})});
   segs.sort((a,b)=>a.s-b.s);
   segs.forEach((g,i)=>g.e=i<segs.length-1?segs[i+1].s:g.s+60);
   const out=[];
@@ -692,7 +697,7 @@ $('save').onclick=()=>{if(!all.wd.length||!all.we.length)return;R=copy(all);stor
 const gear=$('gear');
 const fsEl=document.documentElement;const canFS=!!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen);if(!canFS)$('m-fs').style.display='none';
 const setH=()=>document.documentElement.style.setProperty('--app-h',window.innerHeight+'px');setH();addEventListener('resize',setH);addEventListener('orientationchange',()=>setTimeout(setH,300));
-const openMenu=()=>{$('m-fsl').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit full screen':'Full screen';$('mdlg').classList.add('open')};
+const openMenu=()=>{paintSkip();$('m-fsl').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Exit full screen':'Full screen';$('mdlg').classList.add('open')};
 let gHold=null,gHeld=false;
 const gDown=e=>{e.preventDefault();gHeld=false;gear.classList.add('hold');clearTimeout(gHold);gHold=setTimeout(()=>{gHeld=true;gear.classList.remove('hold');gear.classList.add('done');setTimeout(()=>gear.classList.remove('done'),320);if(navigator.vibrate)try{navigator.vibrate(30)}catch(x){}openMenu()},800)};
 const gUp=()=>{clearTimeout(gHold);if(gear.classList.contains('hold')&&!gHeld&&typeof toast==='function')toast('Hold the button to open settings');gear.classList.remove('hold')};
@@ -707,6 +712,18 @@ const closeAll=()=>document.querySelectorAll('.dlg.open').forEach(d=>d.classList
 document.addEventListener('click',ev=>{const c=ev.target.closest('[data-close]');if(c)c.closest('.dlg').classList.remove('open');else if(ev.target.classList&&ev.target.classList.contains('dlg'))ev.target.classList.remove('open')});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeAll()});
 const fromMenu=f=>()=>{$('mdlg').classList.remove('open');f()};
+function nextToday(){const d=new Date(),now=d.getHours()*60+d.getMinutes(),T=timeline(d);return T.find(g=>!g.free&&g.s>now&&g.s<1440)||null}
+function paintSkip(){const n=nextToday(),m=movesFor(new Date());
+  $('m-skipb').textContent=n?'Start '+n.it.n+' now':'Start next now';
+  $('m-skipi').textContent=n?'Finished early? Moves '+n.it.n+' from '+fmt12(n.s)+' to now. Today only, the rest of the day stays put.':'Nothing else is planned for today.';
+  $('m-skip').disabled=!n;$('m-skip').style.opacity=n?'':'.5';$('m-undo').style.display=m.length?'':'none'}
+function fmt12(m){m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?' AM':' PM')}
+$('m-skip').onclick=()=>{const n=nextToday();if(!n)return;const d=new Date(),now=d.getHours()*60+d.getMinutes(),key=dkey(d),cur=NOWS&&NOWS.cur;
+  let m=getMoves();if(!m||m.date!==key)m={date:key,list:[]};m.list=m.list.filter(x=>!(x.t===n.it.t&&x.n===n.it.n));m.list.push({t:n.it.t,n:n.it.n,at:now});
+  try{localStorage.setItem(MVKEY,JSON.stringify(m))}catch(e){}
+  $('mdlg').classList.remove('open');tick();const p=$('pnow');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop');
+  speak((cur&&cur!==FREE?said(cur.n)+' is done! ':'')+'Now it\'s '+said(n.it.n)+'!',p)};
+$('m-undo').onclick=()=>{try{localStorage.removeItem(MVKEY)}catch(e){}$('mdlg').classList.remove('open');tick();toast('Back to the plan for today')};
 $('m-add').onclick=fromMenu(openAdd);$('m-edit').onclick=fromMenu(openDlg);$('m-prof').onclick=fromMenu(openProf);
 $('m-fs').onclick=async()=>{$('mdlg').classList.remove('open');try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const r=fsEl.requestFullscreen||fsEl.webkitRequestFullscreen;await r.call(fsEl)}}catch(e){}try{await navigator.wakeLock.request('screen')}catch(e){}};
 gear.addEventListener('contextmenu',ev=>ev.preventDefault());
