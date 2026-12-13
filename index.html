@@ -24,6 +24,8 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;transition:background 1.2s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style id="legacy">
 /* plain fallbacks for older browsers (e.g. old Samsung Chrome); newer browsers override these below */
 .dlg{top:0;left:0;right:0;bottom:0}
@@ -44,6 +46,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",syst
 </style>
 </head>
 <body>
+<div id="skyart" aria-hidden="true"><svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice">
+<g class="k-morning"><circle cx="1040" cy="120" r="74" fill="#FFD27A" opacity=".5"/><circle cx="1040" cy="120" r="50" fill="#FFC15A" opacity=".7"/><g class="drift" fill="#FFFDF7" opacity=".8"><ellipse cx="300" cy="70" rx="74" ry="22"/><ellipse cx="342" cy="55" rx="46" ry="26"/><ellipse cx="760" cy="40" rx="56" ry="16"/><ellipse cx="790" cy="30" rx="34" ry="18"/></g></g>
+<g class="k-afternoon"><circle cx="640" cy="34" r="56" fill="#FFE29A" opacity=".6"/><g class="drift" fill="#FFFFFF" opacity=".9"><ellipse cx="200" cy="64" rx="80" ry="24"/><ellipse cx="246" cy="48" rx="50" ry="28"/><ellipse cx="980" cy="50" rx="64" ry="18"/><ellipse cx="1016" cy="38" rx="38" ry="20"/></g></g>
+<g class="k-evening"><circle cx="1080" cy="760" r="120" fill="#F8B89A" opacity=".45"/><g class="drift" fill="#FFFDF7" opacity=".6"><ellipse cx="260" cy="60" rx="80" ry="20"/><ellipse cx="300" cy="46" rx="44" ry="22"/><ellipse cx="900" cy="44" rx="60" ry="16"/></g></g>
+<g class="k-night"><path d="M1010 64a42 42 0 1 0 46 58a34 34 0 0 1-46-58z" fill="#F2CC8F" opacity=".85"/><g fill="#F4F1DE"><circle class="tw" cx="120" cy="40" r="2.5"/><circle cx="360" cy="24" r="2"/><circle class="tw" cx="520" cy="58" r="3"/><circle cx="700" cy="30" r="2"/><circle class="tw" cx="880" cy="64" r="2.5"/><circle cx="1180" cy="96" r="2"/><circle class="tw" cx="1240" cy="40" r="3"/><circle cx="640" cy="770" r="2"/><circle cx="40" cy="700" r="2.5"/></g></g>
+</svg></div>
+
 <style>
 main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.5vmin;padding:calc(3vmin + env(safe-area-inset-top)) calc(3.5vmin + env(safe-area-inset-right)) calc(3vmin + env(safe-area-inset-bottom)) calc(3.5vmin + env(safe-area-inset-left))}
 .who{display:flex;align-items:center;gap:2.5vmin;min-width:0}
@@ -112,7 +121,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
   <header class="who">
     <div id="av" role="img" aria-label="Child's photo"></div>
     <div class="tt"><h1 id="title"></h1><p id="dday"></p></div>
-    <button id="gear" type="button" aria-label="Settings (hold to open)"><svg class="gring" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="26.5"/></svg><span>⚙</span></button>
+    <button id="gear" type="button" aria-label="Settings (hold to open)"><svg class="gring" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="26.5"/></svg><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></button>
   </header>
   <div class="board">
     <section class="panel pcur" id="pnow" role="button" tabindex="0" aria-label="Now. Tap to hear the time">
@@ -594,7 +603,7 @@ function tick(){
   const isPlay=cur===FREE||/play/i.test(cur.n||'');document.querySelector('.board').classList.toggle('play',isPlay);if(window.paintTiles)window.paintTiles();
   const ink=inkFor(cur.c);
   const bg=sky(now),st=document.documentElement.style;
-  st.setProperty('--bg',bg);st.setProperty('--ink',inkFor(bg));
+  st.setProperty('--bg',bg);const hr=d.getHours(),per=hr>=6&&hr<11?'morning':hr>=11&&hr<17?'afternoon':hr>=17&&hr<20?'evening':'night',hc=document.documentElement.classList;if(!hc.contains('sky-'+per)){['morning','afternoon','evening','night'].forEach(p=>hc.remove('sky-'+p));hc.add('sky-'+per);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content',{morning:'#FFF3D6',afternoon:'#D8F3FF',evening:'#FDE2E4',night:'#2B2D42'}[per])}st.setProperty('--ink',per==='night'?'#F4F1DE':'#3b2d26');
   st.setProperty('--act',cur.c);st.setProperty('--aink',ink);st.setProperty('--nact',nxt.c);
   $('pic').textContent=cur.e;
   $('name').textContent=cur.n;
@@ -1244,5 +1253,108 @@ keepAwake();document.addEventListener('visibilitychange',()=>{if(document.visibi
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+<style id="theme">
+/* ===== Storybook theme (v2): cream cards, chunky toy buttons, sky by time of day ===== */
+:root{--cream:#FFFDF7;--tan:#F3E6D3;--line:#E6D9C8;--brown:#3b2d26;--soft:#6b5547;--navy:#3D5A80;--coral:#E07A5F;--sage:#81B29A;--butter:#F2CC8F;--lip:0 8px 0 rgba(0,0,0,.14);--lipd:0 4px 0 rgba(0,0,0,.14)}
+html,body{overscroll-behavior:none}
+body{font-family:'Fredoka','Baloo 2',system-ui,sans-serif;background-color:var(--bg);color:var(--ink)}
+h1,h2,b,.dig,.lab,.ctile,.gq,.gcard h2{font-family:'Fredoka','Baloo 2',system-ui,sans-serif}
+html.sky-morning body{background:#FFE9C4;background:linear-gradient(180deg,#FFF3D6 0%,#FFE0B2 100%)}
+html.sky-afternoon body{background:#EAF7FD;background:linear-gradient(180deg,#D8F3FF 0%,#FFFDF7 100%)}
+html.sky-evening body{background:#F0E7E6;background:linear-gradient(180deg,#FDE2E4 0%,#E2ECE9 100%)}
+html.sky-night body{background:#33354E;background:linear-gradient(180deg,#2B2D42 0%,#3D405B 100%)}
+#skyart{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:0}
+#skyart svg{position:absolute;top:0;left:0;width:100%;height:100%}
+#skyart g{display:none}
+html.sky-morning #skyart .k-morning,html.sky-afternoon #skyart .k-afternoon,html.sky-evening #skyart .k-evening,html.sky-night #skyart .k-night{display:inline}
+#skyart .drift{animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(40px)}}
+#skyart .tw{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+main{position:relative;z-index:1}
+/* header */
+#title{font-weight:700;color:var(--ink)}
+#dday{color:var(--ink);opacity:.72;font-family:'Andika','Baloo 2',sans-serif}
+#av{background:var(--tan);border-color:var(--cream);box-shadow:var(--lipd)}
+#gear{background:var(--cream);color:var(--brown);opacity:.9;box-shadow:var(--lipd);width:52px;height:52px}
+html.sky-night #gear{background:rgba(244,241,222,.16);color:#F4F1DE}
+#gear span svg{width:22px;height:22px;display:block}
+#gear .gring circle{stroke:var(--coral)}
+/* Now / Next cards */
+.board{grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:24px}
+.panel{background:var(--cream)!important;color:var(--brown)!important;border:0!important;border-radius:28px;box-shadow:var(--lip)}
+html.sky-night .panel{background:#F6F1E6!important;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.panel:active{transform:translateY(4px);box-shadow:var(--lipd)}
+.panel.pop{animation:spring .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes spring{0%{transform:scale(1)}30%{transform:scale(.95)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.pic{position:relative;z-index:0;filter:none;-webkit-transform:scale(.78);transform:scale(.78)}
+.pic:not(:empty)::before{content:'';position:absolute;left:50%;top:50%;width:1.3em;height:1.3em;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%);border-radius:50%;background:var(--act);box-shadow:inset 0 -.05em 0 rgba(0,0,0,.08);z-index:-1}
+.pnx .pic::before{background:var(--nact)}
+.lab{position:relative;z-index:1}
+.pcur .lab{background:#FFE8C7;color:#8a4b12}
+.pnx .lab{background:#E5F0EA;color:#2f6b52}
+.lab{font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.pn{font-weight:700;color:var(--brown)}
+.dig{font-weight:700;color:var(--brown)}
+.board.play{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.board.play .pnx{border-radius:24px}
+/* play choice tiles */
+.choices h2{font-weight:700;color:var(--ink)}
+.tiles{gap:24px}
+.ctile{border-radius:28px;font-weight:700;color:var(--brown);box-shadow:var(--lip)}
+.ctile:active{transform:translateY(4px);box-shadow:var(--lipd)}
+#tgame{background:#E9DDF7}#tcol{background:#FFF1C2}#tdraw{background:#D7ECF5}#tlet{background:#D5EEDD}
+.ctile.off,#tgame.off,#tcol.off,#tdraw.off,#tlet.off{background:#EAE5DF;color:#8c8088;box-shadow:0 8px 0 rgba(0,0,0,.06)}
+/* games: shared pieces */
+.game{background:#EAF7FD;background:linear-gradient(180deg,#D8F3FF 0%,#FFFDF7 100%)}
+.cgame{background:#FFE9C4;background:linear-gradient(180deg,#FFF3D6 0%,#FFE0B2 100%)}
+.dgame{background:#FBF5EA;background:linear-gradient(180deg,#FFFDF7 0%,#F6EADA 100%)}
+.lgame{background:#EAF7FD;background:linear-gradient(180deg,#D8F3FF 0%,#FFFDF7 100%)}
+.gbtn{background:var(--cream);color:var(--brown);box-shadow:var(--lipd);width:60px;height:60px}
+.gbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.14)}
+#gexit::before,#cexit::before,#dexit::before,#lexit::before{background:#F8C9B8}
+.gend{background:rgba(59,45,38,.35)}
+.gcard{background:var(--cream);border-radius:28px;box-shadow:0 12px 0 rgba(0,0,0,.14),0 20px 40px rgba(0,0,0,.18);color:var(--brown)}
+.gcard h2{font-weight:700}
+.gcard p{color:var(--soft);font-family:'Andika','Baloo 2',sans-serif}
+.gq{font-weight:700;color:var(--brown)}
+.gcard button{box-shadow:var(--lip)}
+#gagain,#cagain,#dagain,#lagain{background:var(--sage)}
+#gback,#cback,#dback,#lback{background:var(--coral)}
+.dpick button,.lpick button{background:var(--cream);border-radius:28px;box-shadow:var(--lip)}
+.dpick button:active,.lpick button:active{transform:translateY(4px);box-shadow:var(--lipd)}
+.lpick button{border-radius:24px;font-family:'Andika','Baloo 2',sans-serif}
+.lpick button.done{background:#EAE5DF;box-shadow:none}
+#dart,#lsvg{background:var(--cream);border-radius:28px;box-shadow:var(--lip)}
+.dsec{background:var(--cream);border-radius:22px;box-shadow:var(--lipd)}
+.dstk2{background:#EFE6FA;border-color:#C9B4E6}
+#ddone{box-shadow:var(--lip)}
+#lstars{background:var(--cream);box-shadow:var(--lipd)}
+.cprompt{background:var(--cream)!important;box-shadow:var(--lip)!important;border-radius:28px!important}
+/* parent dialogs */
+.dlg{background:rgba(59,45,38,.45);z-index:40}
+.toys{z-index:15}
+.box{background:var(--cream);color:var(--brown);border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.box h2{font-weight:700}
+.box p{font-family:'Andika','Baloo 2',sans-serif}
+.box .x{background:var(--tan);color:var(--brown);box-shadow:none;border:0!important}
+.box button,.btnl{border:2px solid var(--line);background:#FBF5EA;color:var(--brown);border-radius:14px;font-family:'Fredoka','Baloo 2',sans-serif}
+.box .go,.box [aria-pressed=true],#lrounds [aria-pressed=true],#lrest [aria-pressed=true],#psil [aria-pressed=true]{background:var(--navy);color:#FFFDF7;border-color:var(--navy);box-shadow:var(--lipd)}
+.box .icons button{background:var(--cream);border:2px solid var(--line)}
+.box .icons [aria-pressed=true],.box .sw [aria-pressed=true]{background:#FFF1DC;border-color:#F2A65A}
+.box .sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--brown)}
+.box .sw button{box-shadow:0 0 0 1.5px var(--line)}
+.f,.row select,.row input{border:2px solid var(--line);border-radius:12px;background:#FFFDF7;color:var(--brown)}
+.foot{background:var(--cream);border-top:2px solid #F1E7D8}
+.row.flash{background:#FFF1DC}
+.box .mi{background:#FBF5EA;border:0;box-shadow:var(--lipd)}
+.mi b,.gtx b{color:var(--brown)}
+.gitem{border-bottom:2px solid #F1E7D8}
+.lnrow{background:#EAF5EE}
+.chk input{accent-color:var(--navy)}
+.dlg button:focus-visible,.dlg input:focus-visible,.panel:focus-visible,#gear:focus-visible{outline:3px solid var(--navy)}
+@media (orientation:portrait){.board{grid-template-columns:minmax(0,1fr)}}
+</style>
+
 </body>
 </html>
