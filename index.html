@@ -744,7 +744,7 @@ let PL={count:0,last:0,until:0};try{const v=JSON.parse(localStorage.getItem(LK))
 const savePL=()=>{try{localStorage.setItem(LK,JSON.stringify(PL))}catch(e){}};
 function lockedUntil(){return PL.until>Date.now()?PL.until:0}
 window.bubbleLockedUntil=lockedUntil;window.noteGameRound=()=>noteRound();window.PL_bypass=()=>{const u=PL.until;PL.until=0;return ()=>{PL.until=u}};
-function noteRound(){const n=Date.now();if(n-PL.last>10*60000)PL.count=0;PL.count++;PL.last=n;if(PL.count>=(cfg.rounds||3)){PL.until=n+(cfg.rest||30)*60000;PL.count=0}savePL();if(window.paintTiles)window.paintTiles()}
+function noteRound(){const n=Date.now();if(n-PL.last>10*60000)PL.count=0;PL.count++;PL.last=n;if(PL.count>=(cfg.rounds||3)){PL.until=n+(cfg.rest||30)*60000;PL.count=0;try{window.onGameBreak&&window.onGameBreak(PL.until)}catch(e){}}savePL();if(window.paintTiles)window.paintTiles()}
 const COLS=['#ffb3c6','#ffcba4','#fff1a8','#bde3d4','#a7d3e8','#d5b8e8'];
 const colFor=n=>COLS[Math.floor((n-1)/10)%COLS.length];
 let bubs=[],prts=[],raf=0,last=0,spawnT=0,nextN=1,running=false,actx=null,q=0,spawned=0,popped=0,done=false,endT=null;
@@ -813,7 +813,7 @@ function frame(ts){
 function paintCfg(){
   document.querySelectorAll('#grange button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===cfg.max)));
   document.querySelectorAll('#gorder button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===cfg.order)));}
-window.gameLimits={get:()=>({rounds:cfg.rounds||3,rest:cfg.rest||30}),set:(k,v)=>{cfg[k]=v;saveCfg()},unlock:()=>{PL.until=0;PL.count=0;savePL();if(window.paintTiles)window.paintTiles()},played:()=>{const n=Date.now();return n-PL.last>10*60000?0:PL.count}};
+window.gameLimits={get:()=>({rounds:cfg.rounds||3,rest:cfg.rest||30}),set:(k,v)=>{cfg[k]=v;saveCfg()},unlock:()=>{PL.until=0;PL.count=0;savePL();try{window.onGameBreakEnd&&window.onGameBreakEnd()}catch(e){}if(window.paintTiles)window.paintTiles()},played:()=>{const n=Date.now();return n-PL.last>10*60000?0:PL.count}};
 function resetSeq(){spawned=0;popped=0;done=false;clearTimeout(endT);$('gend').classList.remove('open');$('gbar').style.width='0';bubs.forEach(b=>{b.dead=true;b.el.remove()});bubs=[];GL.textContent='';spawnT=.3}
 function finish(){done=true;const t=total();noteRound();const stop=!!lockedUntil();
   $('gagain').style.display=stop?'none':'';$('gend').querySelector('.gq').textContent=stop?'Time for a break!':'Play again?';
@@ -1093,7 +1093,10 @@ let store={};try{store=JSON.parse(localStorage.getItem('letters-play')||'{}')||{
 if(!store.done)store.done={};if(!store.stars)store.stars=0;if(typeof store.name!=='string')store.name='';if(!Array.isArray(store.cycle))store.cycle=[];
 function save(){try{localStorage.setItem('letters-play',JSON.stringify(store))}catch(e){}}
 function cleanName(v){v=String(v||'').replace(/[^A-Za-z]/g,'').slice(0,10);return v?v.charAt(0).toUpperCase()+v.slice(1).toLowerCase():''}
-window.lettersReset=()=>{store.cycle=[];save()};
+window.lettersReset=()=>{store.cycle=[];store.resetAt=0;save()};
+window.onGameBreak=until=>{store.resetAt=until;save()};
+window.onGameBreakEnd=()=>{if(store.resetAt){store.cycle=[];store.resetAt=0;save()}};
+function checkReset(){if(store.resetAt&&Date.now()>=store.resetAt){store.cycle=[];store.resetAt=0;save()}}
 window.lettersName={get:()=>store.name,set:v=>{store.name=cleanName(v);save();return store.name}};
 function sayNow(t){if(PR.sound===false)return;try{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return;if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1.2;ss.speak(u)}catch(e){}}
 /* speak, then run cb once the voice has really finished (with a safety timeout) */
@@ -1110,7 +1113,7 @@ function spoken(c){return c>='A'&&c<='Z'?'big '+c:'small '+c}
 let sessionCards=0,sessionDone=[],mode='abc',seq=[],li=0,card=null,strokes=[],si=0,k=0,tracing=false,busy=false,roundStars=0,endT=null,idleT=null,ghostRaf=0,nextT=null,lastHint=0;
 function setStars(){$('lsn').textContent=store.stars}
 function nextSuggest(){for(let i=0;i<26;i++)if(store.cycle.indexOf(ABC[i])<0)return i;return -1}
-function showPick(msg){clearAll();card=null;$('ltitle').textContent=msg?'Pick the next letter':'Which letter?';$('lwork').classList.remove('on');$('lpick').style.display='';
+function showPick(msg){checkReset();clearAll();card=null;$('ltitle').textContent=msg?'Pick the next letter':'Which letter?';$('lwork').classList.remove('on');$('lpick').style.display='';
   const nx=nextSuggest();
   let h=store.name?'<button type="button" class="lname" data-name="1" aria-label="Write your name, '+store.name+'"><span aria-hidden="true">✏️</span> '+store.name.split('').map((c,i)=>'<span style="color:'+COLS[i%COLS.length]+'">'+c+'</span>').join('')+'</button>':'';
   h+=ABC.split('').map((c,i)=>{const d=store.cycle.indexOf(c)>=0;return '<button type="button" data-l="'+i+'" class="'+(d?'done':(i===nx&&store.cycle.length?'nx':''))+'"'+(d?' aria-disabled="true" aria-label="Letter '+c+', done"':' aria-label="Letter '+c+'"')+' style="color:'+(d?'#a99aa3':COLS[i%COLS.length])+'">'+c+c.toLowerCase()+(d?'<i aria-hidden="true">⭐</i>':'')+'</button>'}).join('');
