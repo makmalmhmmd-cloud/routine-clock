@@ -130,6 +130,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
         <div class="pic" id="pic" aria-hidden="true"></div>
         <h2 class="pn" id="name"></h2>
         <div class="dig"><span id="dt"></span><small id="dap"></small></div>
+        <div class="stp" id="stp" role="group" aria-label="Steps"></div>
       </div>
     </section>
     <section class="panel pnx" id="pnext" role="button" tabindex="0" aria-label="Next. Tap to hear when">
@@ -163,7 +164,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 .box .x{position:sticky;top:0;float:right;margin:-4px -4px 8px 12px;z-index:2;box-shadow:0 2px 8px rgba(58,31,53,.25);width:52px;height:52px;padding:0;border-radius:50%;font-size:26px;line-height:1;background:#d6467e;color:#fff;border-color:#d6467e}
 .box p{margin:0 0 12px;font-size:15px;opacity:.75}
 #dlg .box{width:min(880px,100%)}
-.row{display:grid;grid-template-columns:12em 3.5em minmax(7em,1fr) 7.5em 3em 44px;gap:8px;align-items:center;margin-bottom:8px}
+.row{display:grid;grid-template-columns:12em 3.5em minmax(7em,1fr) 7.5em 3em 52px 44px;gap:8px;align-items:center;margin-bottom:8px}
 .t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .t3 select{text-align:center;text-align-last:center;padding:4px 2px}
 .row select{font:inherit;font-size:15px;min-height:44px;border:1px solid #e8c4d3;border-radius:10px;padding:4px 6px;width:100%;background:#fff;color:#3a1f35}
@@ -176,7 +177,7 @@ main{height:100vh;height:100dvh;height:var(--app-h,100dvh);display:grid;grid-tem
 .row{border-radius:12px;transition:background .4s}.row.flash{background:#ffe0ec}
 .t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .t3 select{text-align:center;text-align-last:center;padding:4px 2px}
-@media (max-width:560px){.box{padding:16px}.row{grid-template-columns:minmax(0,1fr) 3.2em 3em 44px;padding-bottom:10px;border-bottom:1px solid #f3dbe5;margin-bottom:10px}.row input[data-k=n]{grid-column:1/3;order:5}.row select[data-k=d]{grid-column:3/5;order:6}}
+@media (max-width:560px){.box{padding:16px}.row{grid-template-columns:minmax(0,1fr) 3.2em 3em 52px 44px;padding-bottom:10px;border-bottom:1px solid #f3dbe5;margin-bottom:10px}.row input[data-k=n]{grid-column:1/3;order:5}.row select[data-k=d]{grid-column:3/6;order:6}}
 .box button{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid #e8c4d3;background:#fff0f5;color:#7a3b6e;padding:0 14px;cursor:pointer}
 .box .go,.box [aria-pressed=true]{background:#d6467e;color:#fff;border-color:#d6467e}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -453,6 +454,16 @@ img,svg{-webkit-user-drag:none}
     <div class="acts" style="margin-top:4px"><button type="button" id="g2lim">Game limits</button><span class="sp"></span><button type="button" class="go" data-close>Done</button></div>
   </div>
 </div>
+<div class="dlg" id="sdlg" role="dialog" aria-modal="true" aria-labelledby="sdlgt">
+  <div class="box">
+    <button type="button" class="x" id="sclose" aria-label="Close">✕</button>
+    <h2 id="sdlgt">Steps</h2>
+    <p>She taps each picture as she finishes it and gets a star. Ticks reset every morning.</p>
+    <div id="srows"></div>
+    <div class="srowbtns"><button type="button" id="sadd">+ Add step</button><button type="button" id="spreset">Use school morning steps</button></div>
+    <div class="foot"><button type="button" id="sclear">Remove all steps</button><span style="flex:1"></span><button type="button" class="go" id="sdone">Done</button></div>
+  </div>
+</div>
 <div class="dlg" id="mdlg" role="dialog" aria-modal="true" aria-labelledby="mdlgt">
   <div class="box menu">
     <button type="button" class="x" data-close aria-label="Close">✕</button>
@@ -603,6 +614,30 @@ function current(d,now){
   return {T,cur:g.it,nxt:n.it,s:g.s,e:g.e};
 }
 
+/* ---------- step checklist on the Now card ---------- */
+const SKEY='rc-steps',skey=it=>it.t+'|'+it.n;
+function stepDay(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();let o=null;try{o=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}if(!o||o.date!==k)o={date:k,done:{}};return o}
+function stepSave(o){try{localStorage.setItem(SKEY,JSON.stringify(o))}catch(e){}}
+let stepSig='';
+function paintSteps(cur){const el=$('stp'),pn=$('pnow'),L=cur&&cur!==FREE&&Array.isArray(cur.s)?cur.s.filter(x=>x&&(x.n||x.e)):[];
+  pn.classList.toggle('hs',L.length>0);if(!L.length){if(stepSig){el.innerHTML='';stepSig=''}return}
+  const o=stepDay(),dn=o.done[skey(cur)]||[],first=L.findIndex((x,i)=>dn.indexOf(i)<0),sig=skey(cur)+'#'+dn.join(',')+'#'+L.map(x=>x.e+x.n).join('|');
+  if(sig===stepSig)return;stepSig=sig;
+  el.innerHTML=L.map((x,i)=>{const d=dn.indexOf(i)>=0;return '<button type="button" class="st'+(d?' done':'')+(i===first?' cur':'')+'" data-st="'+i+'" aria-label="'+esc(x.n)+(d?', done':'')+'"><span class="se" aria-hidden="true">'+esc(x.e)+'</span><span class="sn">'+esc(x.n)+'</span>'+(d?'<i class="sok" aria-hidden="true">⭐</i>':'')+'</button>'}).join('')}
+const sayStep=n=>said(n).replace(/[!.?\s]+$/,'');
+function stepSay(t){if(PR.sound===false)return;try{const ss=window.speechSynthesis;if(!ss||!window.SpeechSynthesisUtterance)return;if(ss.speaking||ss.pending)ss.cancel();const u=new SpeechSynthesisUtterance(t);const vs=ss.getVoices();const v=vs.find(v=>/^en[-_](GB|AU|US)/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v){u.voice=v;u.lang=v.lang}u.rate=.9;u.pitch=1.15;ss.speak(u)}catch(e){}}
+function stepBlip(fs){try{let a=window.__actx;if(!a){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;a=window.__actx=new AC()}if(a.state==='suspended')a.resume();fs.forEach((f,i)=>{const t=a.currentTime+i*.11,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+function stepCheer(){const c=$('pnow');let b=document.getElementById('stburst');if(!b){b=document.createElement('div');b.id='stburst';b.setAttribute('aria-hidden','true');c.appendChild(b)}
+  b.innerHTML=Array.from({length:14},(_,i)=>'<span style="left:'+(8+Math.random()*84)+'%;animation-delay:'+(i*.06).toFixed(2)+'s">⭐</span>').join('');b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
+$('stp').addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-st]');if(!b||!NOWS)return;const cur=NOWS.cur,L=(cur.s||[]).filter(x=>x&&(x.n||x.e)),i=+b.dataset.st,x=L[i];if(!x)return;
+  const o=stepDay(),k=skey(cur),dn=o.done[k]||[];
+  if(dn.indexOf(i)>=0){stepSay(sayStep(x.n)+' is already done!');return}
+  dn.push(i);o.done[k]=dn;stepSave(o);stepSig='';paintSteps(cur);
+  if(window.lettersAddStar)window.lettersAddStar(1);
+  b.classList.remove('pop');void b.offsetWidth;
+  const left=L.map((y,j)=>j).filter(j=>dn.indexOf(j)<0);
+  if(!left.length){stepBlip([523,659,784,1047]);stepCheer();stepSay(sayStep(x.n)+', done! Yay! You did all your steps! '+(/school/i.test(cur.n)?'You are ready for school!':'Well done!'));}
+  else{stepBlip([660,880]);stepSay(sayStep(x.n)+', done! Next: '+sayStep(L[left[0]].n)+'.')}});
 function tick(){
   const d=new Date(),now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
   const {T,cur,nxt,s,e}=current(d,now);
@@ -613,7 +648,7 @@ function tick(){
   st.setProperty('--bg',bg);const hr=d.getHours(),per=hr>=6&&hr<11?'morning':hr>=11&&hr<17?'afternoon':hr>=17&&hr<20?'evening':'night',hc=document.documentElement.classList;if(!hc.contains('sky-'+per)){['morning','afternoon','evening','night'].forEach(p=>hc.remove('sky-'+p));hc.add('sky-'+per);const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.setAttribute('content',{morning:'#FFF3D6',afternoon:'#D8F3FF',evening:'#FDE2E4',night:'#2B2D42'}[per])}st.setProperty('--ink',per==='night'?'#F4F1DE':'#3b2d26');
   st.setProperty('--act',cur.c);st.setProperty('--aink',ink);st.setProperty('--nact',nxt.c);
   $('pic').textContent=cur.e;
-  $('name').textContent=cur.n;
+  $('name').textContent=cur.n;paintSteps(cur);
   $('npic').textContent=nxt.e;
   $('nname').textContent=nxt.n;
   const nm=mins(nxt.t),nh=Math.floor(nm/60);$('nt').textContent=`${nh%12||12}:${String(nm%60).padStart(2,'0')}`;$('nap').textContent=nh<12?'AM':'PM';
@@ -633,6 +668,7 @@ function rows(){
     <input value="${esc(r.n)}" data-k="n" maxlength="24" aria-label="Activity name">
     <select data-k="d" aria-label="How long">${durOpts(r.d)}</select>
     <input type="color" value="${esc(r.c)}" data-k="c" aria-label="Colour">
+    <button type="button" class="stb2" data-steps="${i}" aria-label="Steps for ${esc(r.n)}">📋<small>${r.s&&r.s.length?r.s.length:'+'}</small></button>
     <button type="button" class="bin" data-del="${i}" aria-label="Delete ${esc(r.n)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button></div>`).join('');
 }
 let PD={};
@@ -646,7 +682,19 @@ function openDlg(){all={wd:srt(R.wd).map(x=>({...x})),we:srt(R.we).map(x=>({...x
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;rows()});
 function closeDlg(){$('dlg').classList.remove('open')}
 $('rows').addEventListener('input',ev=>{const k=ev.target.dataset.k,row=ev.target.closest('.row');if(k&&row)draft[+row.dataset.i][k]=ev.target.value});
-$('rows').addEventListener('click',ev=>{const b=ev.target.closest('[data-del]');if(b){draft.splice(+b.dataset.del,1);rows()}});
+$('rows').addEventListener('click',ev=>{const st=ev.target.closest('[data-steps]');if(st){openSteps(draft[+st.dataset.steps]);return}const b=ev.target.closest('[data-del]');if(b){draft.splice(+b.dataset.del,1);rows()}});
+/* step checklist editor (edits the activity in the Edit dialog's draft; saved with Save) */
+const SPRESET=[{e:'🚽',n:'Toilet & teeth'},{e:'🥣',n:'Breakfast'},{e:'👗',n:'Get changed'},{e:'🎀',n:'Do hair'},{e:'💊',n:'Vitamin!'}];
+let sItem=null;
+function sRows(){const L=sItem.s||[];$('srows').innerHTML=L.length?L.map((x,i)=>`<div class="srow" data-i="${i}"><span class="snum">${i+1}</span><input class="em" value="${esc(x.e)}" data-k="e" aria-label="Step ${i+1} picture"><input value="${esc(x.n)}" data-k="n" maxlength="20" aria-label="Step ${i+1} name"><button type="button" data-up="${i}" aria-label="Move up"${i?'':' disabled'}>▲</button><button type="button" class="bin" data-sdel="${i}" aria-label="Delete step ${i+1}">✕</button></div>`).join(''):'<p class="sempty">No steps yet. Add some, or use the school morning set.</p>'}
+function openSteps(it){sItem=it;if(!Array.isArray(it.s))it.s=[];$('sdlgt').textContent='Steps for '+(it.n||'this activity');sRows();$('sdlg').classList.add('open')}
+function closeSteps(){if(sItem){sItem.s=(sItem.s||[]).filter(x=>String(x.n||'').trim()||String(x.e||'').trim());if(!sItem.s.length)delete sItem.s}$('sdlg').classList.remove('open');rows()}
+$('srows').addEventListener('input',ev=>{const k=ev.target.dataset.k,r=ev.target.closest('.srow');if(k&&r)sItem.s[+r.dataset.i][k]=ev.target.value});
+$('srows').addEventListener('click',ev=>{const u=ev.target.closest('[data-up]'),d=ev.target.closest('[data-sdel]');if(u){const i=+u.dataset.up;if(i>0){const L=sItem.s;[L[i-1],L[i]]=[L[i],L[i-1]];sRows()}}else if(d){sItem.s.splice(+d.dataset.sdel,1);sRows()}});
+$('sadd').onclick=()=>{sItem.s.push({e:'⭐',n:''});sRows();const ins=$('srows').querySelectorAll('input[data-k=n]');if(ins.length)ins[ins.length-1].focus()};
+$('spreset').onclick=()=>{sItem.s=SPRESET.map(x=>({...x}));sRows()};
+$('sclear').onclick=()=>{sItem.s=[];sRows()};
+$('sdone').onclick=closeSteps;$('sclose').onclick=closeSteps;
 function timeSel(t){const m=mins(t),h=Math.floor(m/60),mm=m%60,h12=h%12||12;
   const mins5=[...new Set([...Array.from({length:12},(_,i)=>i*5),mm])].sort((a,b)=>a-b);
   return `<select data-p="h" aria-label="Hour">${Array.from({length:12},(_,i)=>i+1).map(v=>`<option${v===h12?' selected':''}>${v}</option>`).join('')}</select>`+
@@ -753,13 +801,13 @@ function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id
 function tapPanel(panel,which){
   panel.classList.remove('pop');void panel.offsetWidth;panel.classList.add('pop');
   if(!NOWS)return;
-  if(which==='now')speak(`It's ${timeWords(NOWS.now)}. ${said(NOWS.cur.n)}!`,panel);
+  if(which==='now'){let extra='';const L=(NOWS.cur.s||[]).filter(x=>x&&(x.n||x.e));if(L.length){const dn=stepDay().done[skey(NOWS.cur)]||[],nx=L.findIndex((x,i)=>dn.indexOf(i)<0);extra=nx<0?' You did all your steps!':(dn.length?' Next step: ':' First step: ')+sayStep(L[nx].n)+'.'}speak(`It's ${timeWords(NOWS.now)}. ${said(NOWS.cur.n)}!${extra}`,panel)}
   else speak(`Next is ${said(NOWS.nxt.n)}, at ${timeWords(mins(NOWS.nxt.t))}.`,panel);
 }
 [['pnow','now'],['pnext','next']].forEach(([id,w])=>{const p=$(id);p.addEventListener('click',()=>tapPanel(p,w));p.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tapPanel(p,w)}})});
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-let lastT=0,lastP=null;document.addEventListener('touchend',e=>{const p=e.target.closest('.panel');const n=Date.now();if(p&&p===lastP&&n-lastT<350){e.preventDefault();p.click()}lastT=n;lastP=p},{passive:false});
+let lastT=0,lastP=null;document.addEventListener('touchend',e=>{if(e.target.closest&&e.target.closest('.stp')){lastP=null;return}const p=e.target.closest('.panel');const n=Date.now();if(p&&p===lastP&&n-lastT<350){e.preventDefault();p.click()}lastT=n;lastP=p},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 /* ---------- bubble pop numbers ---------- */
 (function(){
@@ -1122,6 +1170,7 @@ let store={};try{store=JSON.parse(localStorage.getItem('letters-play')||'{}')||{
 if(!store.done)store.done={};if(!store.stars)store.stars=0;if(typeof store.name!=='string')store.name='';if(!Array.isArray(store.cycle))store.cycle=[];
 function save(){try{localStorage.setItem('letters-play',JSON.stringify(store))}catch(e){}}
 function cleanName(v){v=String(v||'').replace(/[^A-Za-z]/g,'').slice(0,10);return v?v.charAt(0).toUpperCase()+v.slice(1).toLowerCase():''}
+window.lettersAddStar=n=>{store.stars+=(n||1);save()};
 window.lettersReset=()=>{store.cycle=[];store.resetAt=0;save()};
 window.onGameBreak=until=>{store.resetAt=until;save()};
 window.onGameBreakEnd=()=>{if(store.resetAt){store.cycle=[];store.resetAt=0;save()}};
@@ -1336,6 +1385,37 @@ html.sky-night #gear{background:rgba(244,241,222,.16);color:#F4F1DE}
 #gear span svg{width:22px;height:22px;display:block}
 #gear .gring circle{stroke:var(--coral)}
 /* Now / Next cards */
+.stp{display:none}
+.pcur.hs .pin{grid-template-rows:auto minmax(0,1fr) auto auto auto;row-gap:1.6cqh;padding:3.5cqh 4cqw 4cqh}
+.pcur.hs .stp{display:flex;width:100%;gap:1.6cqw;justify-content:center}
+.pcur.hs .pic{font-size:min(26cqh,34cqw)}
+.pcur.hs .pn{font-size:min(8cqh,8cqw)}
+.pcur.hs .dig{font-size:min(9cqh,9cqw)}
+.st{position:relative;flex:1 1 0;max-width:19cqw;min-width:0;height:min(21cqh,19cqw);border:0;border-radius:18px;background:#FBF5EA;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqh;padding:.8cqh .6cqw;cursor:pointer;font:inherit;color:#3b2d26;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.st:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.st .se{font-size:min(10cqh,8.5cqw);line-height:1}
+.st .sn{font-size:min(3.4cqh,2.7cqw);font-weight:700;line-height:1.05;font-family:'Andika','Baloo 2',sans-serif;overflow:hidden;max-width:100%;white-space:nowrap;text-overflow:ellipsis}
+.st.cur{box-shadow:0 0 0 4px #3cb371,0 6px 0 rgba(0,0,0,.12);animation:stpulse 1.4s ease-in-out infinite}
+@keyframes stpulse{50%{transform:scale(1.06)}}
+.st.done{background:#DDF0E4;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.st.done .se{opacity:.45}
+.st .sok{position:absolute;top:-8px;right:-6px;font-style:normal;font-size:min(6cqh,5cqw);animation:gbump .5s ease}
+#stburst{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;overflow:hidden;z-index:3}
+#stburst span{position:absolute;bottom:-10%;font-size:7vh;opacity:0}
+#stburst.go span{animation:stfly 1.6s ease-out forwards}
+@keyframes stfly{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-110vh) scale(1.2)}}
+@supports not (container-type:size){.pcur.hs .pic{font-size:12vh}.pcur.hs .pn{font-size:4.4vh}.pcur.hs .dig{font-size:7vh}.pcur.hs .pin{row-gap:1vh;padding:2vh 2vw}.st{max-width:13vw;height:15vh}.st .se{font-size:7vh}.st .sn{font-size:2.2vh}.st .sok{font-size:4vh}.pcur.hs .stp{gap:1.2vw}}
+@media (orientation:portrait){.st{height:min(18cqh,17cqw)}}
+.stb2{min-height:44px;border:2px solid #E6D9C8;border-radius:12px;background:#FBF5EA;font-size:18px;padding:0;display:flex;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.stb2 small{font-size:12px;font-weight:700;color:#6b5547}
+.srow{display:grid;grid-template-columns:28px 3.5em minmax(0,1fr) 44px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.srow input{font:inherit;font-size:16px;min-height:44px;border:2px solid #E6D9C8;border-radius:12px;padding:4px 8px;width:100%;box-sizing:border-box;background:#FFFDF7}
+.srow .em{text-align:center;font-size:22px}
+.srow .snum{font-weight:700;text-align:center;color:#6b5547}
+.srow button{min-height:44px}
+.srowbtns{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.sempty{opacity:.75}
+#sdlg{z-index:45}
 @media (orientation:landscape){.board{grid-template-columns:minmax(0,1.86fr) minmax(0,1fr)}.board.play{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
 .board{gap:24px}
 .panel{background:var(--cream)!important;color:var(--brown)!important;border:0!important;border-radius:28px;box-shadow:var(--lip)}
