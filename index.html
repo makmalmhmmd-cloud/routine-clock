@@ -695,12 +695,16 @@ function edList(){let h='';draft.forEach((r,i)=>{const on=r===sel,rest=restful(r
     const nx=draft[i+1];if(!rest&&+r.d&&nx&&endOf(r)<mins(nx.t))h+='<div class="egap"><b class="et">'+fmtM(endOf(r))+'</b>Play time fills this gap</div>'});
   h+='<button type="button" class="eadd" id="eadd">+ Add activity</button>';$('rows').innerHTML=h;
   const on=$('rows').querySelector('.erow.on');if(on&&on.scrollIntoView){const L=$('rows'),t=on.offsetTop,b2=t+on.offsetHeight;if(t<L.scrollTop||b2>L.scrollTop+L.clientHeight)on.scrollIntoView({block:'nearest'})}}
+const nrm=v=>String(v||'').toLowerCase().replace(/\btime\b/g,'').replace(/[^a-z]/g,'');
+const t12=t=>{const m=mins(t),h=Math.floor(m/60);return (h%12||12)+':'+String(m%60).padStart(2,'0')+' '+(h<12?'AM':'PM')};
+function clashes(it){const L=(it&&it.s)||[];const out=[];L.forEach((x,i)=>{const k=nrm(x.n);if(!k)return;const a=draft.find(y=>y!==it&&nrm(y.n)===k);if(a)out.push({i,a,n:x.n})});return out}
+function clashHTML(it){return clashes(it).map(c=>'<div class="eclash" role="note"><span><b>'+esc(c.n)+'</b> is a step here and also its own activity at '+t12(c.a.t)+'. Keep one so she doesn\'t do it twice.</span><span class="ecb"><button type="button" data-cstep="'+c.i+'">Remove the step</button><button type="button" data-cact="'+draft.indexOf(c.a)+'">Remove the activity</button></span></div>').join('')}
 function edPanel(){const P=$('edp'),r=sel;if(!r){P.innerHTML='<p class="ehint">No activities yet. Tap "Add activity" to start.</p>';return}
   const rest=restful(r),pics=ICONS.indexOf(r.e)<0?[r.e].concat(ICONS):ICONS,st=r.s&&r.s.length?r.s.map(x=>esc(x.n)).filter(Boolean).join(', '):'';
   P.innerHTML='<h3 class="eh" id="eh">'+esc(r.n||'New activity')+'</h3>'+
    '<div class="eg2"><label class="el">Starts at<span class="t3" id="etime">'+timeSel(r.t)+'</span></label><label class="el">Name<input id="ename" maxlength="24" value="'+esc(r.n)+'" placeholder="e.g. Bath time"></label></div>'+
    '<span class="el">Lasts</span><div class="echips">'+(rest?'<span class="enote">Sleep and nap always last until the next activity.</span>':LASTS.map(x=>'<button type="button" data-d="'+x[0]+'" aria-pressed="'+((+r.d||0)===x[0])+'">'+x[1]+'</button>').join('')+(LASTS.some(x=>x[0]===(+r.d||0))?'':'<button type="button" data-d="'+(+r.d)+'" aria-pressed="true">'+durLbl(r.d)+'</button>'))+'</div>'+
-   '<div class="esteps"><span><b>Steps:</b> '+(st||'None yet. Add a picture checklist she can tick off.')+'</span><button type="button" id="esteps">'+(st?'Edit steps':'Add steps')+'</button></div>'+
+   '<div class="esteps"><span><b>Steps:</b> '+(st||'None yet. Add a picture checklist she can tick off.')+'</span><button type="button" id="esteps">'+(st?'Edit steps':'Add steps')+'</button></div>'+clashHTML(r)+
    '<span class="el">Picture</span><div class="epics">'+pics.map(e=>'<button type="button" data-e="'+esc(e)+'" aria-pressed="'+(e===r.e)+'" aria-label="Picture '+esc(e)+'">'+esc(e)+'</button>').join('')+'</div>'+
    '<button type="button" class="edel" id="edel">Delete '+esc(r.n||'this activity')+'</button>'}
 function edUndo(msg,fn){undoFn=fn;$('edundo').innerHTML=esc(msg)+(fn?' <button type="button" id="eundo">Undo</button>':'');$('edundo').classList.add('show');clearTimeout(undoT);undoT=setTimeout(()=>{$('edundo').classList.remove('show');undoFn=null},9000)}
@@ -723,6 +727,8 @@ $('edp').addEventListener('click',ev=>{if(!sel)return;const t=ev.target;let b;
   if((b=t.closest('[data-d]'))){sel.d=+b.dataset.d;edPanel();edList();return}
   if((b=t.closest('[data-e]'))){sel.e=b.dataset.e;sel.c=autoC(sel.e);edPanel();edList();return}
   if(t.closest('#esteps')){openSteps(sel);return}
+  if((b=t.closest('[data-cstep]'))){const it=sel,i=+b.dataset.cstep,x=it.s[i];it.s.splice(i,1);if(!it.s.length)delete it.s;edPanel();edList();edUndo('Step '+(x.n||'')+' removed',()=>{if(!Array.isArray(it.s))it.s=[];it.s.splice(i,0,x);sel=it;rows()});return}
+  if((b=t.closest('[data-cact]'))){const tb=tab,i=+b.dataset.cact,it=draft[i];if(!it)return;draft.splice(i,1);rows();edUndo((it.n||'Activity')+' deleted',()=>{all[tb].push(it);all[tb].sort((x,y)=>mins(x.t)-mins(y.t));tab=tb;rows()});return}
   if(t.closest('#edel')){const it=sel,tb=tab,i=draft.indexOf(it);draft.splice(i,1);sel=draft[Math.min(i,draft.length-1)]||null;rows();
     edUndo((it.n||'Activity')+' deleted',()=>{all[tb].push(it);all[tb].sort((x,y)=>mins(x.t)-mins(y.t));tab=tb;sel=it;rows()})}});
 $('edundo').addEventListener('click',ev=>{if(ev.target.closest('#eundo')&&undoFn){const f=undoFn;undoFn=null;$('edundo').classList.remove('show');f()}});
@@ -730,7 +736,7 @@ $('ecopy').onclick=()=>{const to=tab==='wd'?'we':'wd',nm=to==='we'?'Weekends':'W
 /* step checklist editor (edits the activity in the Edit dialog's draft; saved with Save) */
 const SPRESET=[{e:'🚽',n:'Toilet & teeth'},{e:'🥣',n:'Breakfast'},{e:'👗',n:'Get changed'},{e:'🎀',n:'Do hair'},{e:'💊',n:'Vitamin!'}];
 let sItem=null;
-function sRows(){const L=sItem.s||[];$('srows').innerHTML=L.length?L.map((x,i)=>`<div class="srow" data-i="${i}"><span class="snum">${i+1}</span><input class="em" value="${esc(x.e)}" data-k="e" aria-label="Step ${i+1} picture"><input value="${esc(x.n)}" data-k="n" maxlength="20" aria-label="Step ${i+1} name"><button type="button" data-up="${i}" aria-label="Move up"${i?'':' disabled'}>▲</button><button type="button" class="bin" data-sdel="${i}" aria-label="Delete step ${i+1}">✕</button></div>`).join(''):'<p class="sempty">No steps yet. Add some, or use the school morning set.</p>'}
+function sRows(){const L=sItem.s||[];$('srows').innerHTML=L.length?L.map((x,i)=>`<div class="srow" data-i="${i}"><span class="snum">${i+1}</span><input class="em" value="${esc(x.e)}" data-k="e" aria-label="Step ${i+1} picture"><input value="${esc(x.n)}" data-k="n" maxlength="20" aria-label="Step ${i+1} name"><button type="button" data-up="${i}" aria-label="Move up"${i?'':' disabled'}>▲</button><button type="button" class="bin" data-sdel="${i}" aria-label="Delete step ${i+1}">✕</button></div>`).join(''):'<p class="sempty">No steps yet. Add some, or use the school morning set.</p>';const cl=clashes(sItem);let nb=$('sclash');if(!nb){nb=document.createElement('p');nb.id='sclash';nb.className='sclash';$('srows').after(nb)}nb.textContent=cl.length?cl.map(c=>c.n+' is also its own activity at '+t12(c.a.t)+'.').join(' ')+' Remove it here, or delete that activity in Edit activities.':'';nb.style.display=cl.length?'':'none'}
 function openSteps(it){sItem=it;if(!Array.isArray(it.s))it.s=[];$('sdlgt').textContent='Steps for '+(it.n||'this activity');sRows();$('sdlg').classList.add('open')}
 function closeSteps(){if(sItem){sItem.s=(sItem.s||[]).filter(x=>String(x.n||'').trim()||String(x.e||'').trim());if(!sItem.s.length)delete sItem.s}$('sdlg').classList.remove('open');rows()}
 $('srows').addEventListener('input',ev=>{const k=ev.target.dataset.k,r=ev.target.closest('.srow');if(k&&r)sItem.s[+r.dataset.i][k]=ev.target.value});
@@ -1809,6 +1815,11 @@ html.wdsun #wdnx{display:block!important;margin:1.2vh 0 0;font-size:2.2vh!import
 .board .pin .dig{margin-top:.6vh!important;line-height:1.2!important}
 @media (orientation:portrait){.board .pnx .pin .pn,.board .pnx .pin .dig{margin-top:0!important}}
 
+.eclash{display:flex;flex-direction:column;gap:8px;background:#FFF4E0;border:2px solid #F6C77D;border-radius:14px;padding:10px 12px;font-family:'Nunito',sans-serif;font-size:15px;color:#6B3E07}
+.ecb{display:flex;gap:8px;flex-wrap:wrap}
+#dlg .eclash button{min-height:40px;font-size:15px;background:#FFFDF7;border-color:#F6C77D}
+.edpanel>*{flex-shrink:0}
+.sclash{background:#FFF4E0;border:2px solid #F6C77D;border-radius:12px;padding:8px 12px;color:#6B3E07;font-family:'Nunito',sans-serif;font-size:15px}
 </style>
 </body>
 </html>
