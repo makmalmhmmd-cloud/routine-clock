@@ -331,19 +331,6 @@ img,svg{-webkit-user-drag:none}
   <div class="gend" id="cend"><div class="gcard"><div class="gtro" aria-hidden="true">🏆</div><h2>All done!</h2><p id="cscore"></p><div id="cbtns" class="cbtns"><div class="gq" id="cq">Play again?</div><button type="button" id="cagain" aria-label="Yes, play again"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button type="button" id="cback" aria-label="No, back to the clock"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div></div></div>
 </div>
 
-<div class="dlg" id="ldlg" role="dialog" aria-modal="true" aria-labelledby="ldlgt">
-  <div class="box menu">
-    <button type="button" class="x" data-close aria-label="Close">✕</button>
-    <h2 id="ldlgt">Game limits</h2>
-    <p>Applies to all games together.</p>
-    <span class="lbl">Games in a row</span>
-    <div class="days" id="lrounds"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div>
-    <span class="lbl">Then rest for</span>
-    <div class="days" id="lrest"><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hr</button></div>
-    <p id="lstat" style="margin-top:16px"></p>
-    <div class="acts" style="margin-top:4px"><button type="button" id="lunlock">End the break now</button><span class="sp"></span><button type="button" class="go" data-close>Done</button></div>
-  </div>
-</div>
 <style>
 .dgame{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:#fff8f0;display:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overflow:hidden;color:#3a1f35}
 .dgame.open{display:block}
@@ -454,8 +441,14 @@ img,svg{-webkit-user-drag:none}
 <div class="gitem"><span class="gic" style="background:#FBDDE3"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="6" width="48" height="32" rx="7" fill="#FFFDF7" stroke="#e5484d" stroke-width="3"/><circle cx="32" cy="22" r="8" fill="#F2CC8F"/><g stroke="#F2A65A" stroke-width="2.5" stroke-linecap="round"><path d="M32 9v3M32 32v3M19 22h3M42 22h3"/></g><text x="32" y="58" text-anchor="middle" font-family="Andika,Baloo 2,sans-serif" font-weight="700" font-size="17" fill="#3b2d26" letter-spacing="1">sun</text></svg></span><span class="gtx"><b>Words</b><i>See a picture and trace its name, like cat or sun. 3 words count as 1 game.</i></span><button type="button" class="go" data-play="words">Play</button></div>
     </div>
     <div class="lnrow"><label class="lbl" for="lnamein" style="margin-top:0">Child's name for Letters</label><input class="f" id="lnamein" maxlength="12" placeholder="e.g. Aisha" autocomplete="off"><button type="button" id="lreset" style="margin-top:10px">Start letters over</button><small id="lnamehint">Shows as the first choice in Letters, with a capital first letter and small letters after.</small></div>
-    <p id="glock" style="margin-top:14px"></p>
-    <div class="acts" style="margin-top:4px"><button type="button" id="g2lim">Game limits</button><span class="sp"></span><button type="button" class="go" data-close>Done</button></div>
+    <div class="glim"><h3>Game limits</h3><p class="glimp">For all games together.</p>
+    <span class="lbl">Games in a row</span>
+    <div class="days" id="lrounds"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div>
+    <span class="lbl">Then rest for</span>
+    <div class="days" id="lrest"><button type="button" data-v="15">15 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="60">1 hr</button></div>
+    <p id="lstat"></p>
+    <p id="glock"></p></div>
+    <div class="acts" style="margin-top:4px"><button type="button" id="lunlock">End the break now</button><span class="sp"></span><button type="button" class="go" data-close>Done</button></div>
   </div>
 </div>
 <div class="dlg" id="sdlg" role="dialog" aria-modal="true" aria-labelledby="sdlgt">
@@ -477,8 +470,7 @@ img,svg{-webkit-user-drag:none}
     <button type="button" class="mi" id="m-add"><span>➕</span><b>Add activity</b><i>New time, picture and name</i></button>
     <button type="button" class="mi" id="m-edit"><span>📝</span><b>Edit activities</b><i>Change times, rename or delete</i></button>
     <button type="button" class="mi" id="m-prof"><span>🖼️</span><b>Title, photo and sound</b><i>Heading, child's picture, read-aloud</i></button>
-    <button type="button" class="mi" id="m-lim"><span>⏳</span><b>Game limits</b><i>Games in a row and rest time</i></button>
-    <button type="button" class="mi" id="m-games"><span>🎮</span><b>Games</b><i>See all games and try them out</i></button>
+    <button type="button" class="mi" id="m-games"><span>🎮</span><b>Games</b><i>Try games, child's name, game limits</i></button>
     <button type="button" class="mi" id="m-fs"><span>⛶</span><b id="m-fsl">Full screen</b><i>Hide the browser bars</i></button>
   </div>
 </div>
@@ -1372,19 +1364,19 @@ if(window.PointerEvent){ex.addEventListener('pointerdown',down);['pointerup','po
 else{ex.addEventListener('touchstart',down);ex.addEventListener('touchend',up);ex.addEventListener('mousedown',down);ex.addEventListener('mouseup',up)}
 })();
 
-function paintGames(){$('lreset').textContent='Start letters over';if(window.lettersName){$('lnamein').value=lettersName.get();paintLN()}const u=bubbleLockedUntil();$('glock').textContent=u?'Games are on a break until '+backAt(u).txt+'. Play here still works for you to test.':''}
+function paintGames(){$('lreset').textContent='Start letters over';if(window.lettersName){$('lnamein').value=lettersName.get();paintLN()}const u=bubbleLockedUntil();$('glock').textContent=u?'Play here still works for you to test.':'';paintLim()}
 function paintLN(){const v=lettersName.get();$('lnamehint').textContent=v?'Shows in Letters as: '+v:'Shows as the first choice in Letters, with a capital first letter and small letters after.'}
 $('lreset').addEventListener('click',()=>{if(window.lettersReset){lettersReset();$('lreset').textContent='Done, all letters are fresh again'}});
 $('lnamein').addEventListener('input',()=>{lettersName.set($('lnamein').value);paintLN()});
 $('m-games').onclick=fromMenu(()=>{paintGames();$('gdlg').classList.add('open')});
 $('glist').addEventListener('click',ev=>{const b=ev.target.closest('[data-play]');if(!b)return;$('gdlg').classList.remove('open');const k=b.dataset.play;const saved=PL_bypass();({bubble:()=>openGame(),colour:()=>openColourGame(),draw:()=>openDrawGame(),letters:()=>openLetterGame(),words:()=>openWordGame()})[k]();saved()});
-$('g2lim').addEventListener('click',()=>{$('gdlg').classList.remove('open');paintLim();$('ldlg').classList.add('open')});
+
 function paintLim(){const g=gameLimits.get();document.querySelectorAll('#lrounds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===g.rounds)));document.querySelectorAll('#lrest button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===g.rest)));
   const u=bubbleLockedUntil();$('lunlock').style.display=u?'':'none';$('lstat').textContent=u?'On a break until '+backAt(u).txt+'.':('Games played in a row so far: '+gameLimits.played()+' of '+g.rounds+'.')}
 $('lrounds').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;gameLimits.set('rounds',+b.dataset.v);paintLim()});
 $('lrest').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;gameLimits.set('rest',+b.dataset.v);paintLim()});
-$('lunlock').addEventListener('click',()=>{gameLimits.unlock();paintLim()});
-$('m-lim').onclick=fromMenu(()=>{paintLim();$('ldlg').classList.add('open')});
+$('lunlock').addEventListener('click',()=>{gameLimits.unlock();paintLim();$('glock').textContent=''});
+
 function tilePop(el,text){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');try{if(PR.sound!==false&&window.speechSynthesis){if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.pitch=1.15;u.rate=.92;speechSynthesis.speak(u)}}catch(e){}}
 function backAt(ts){const d=new Date(ts),h=d.getHours(),m=d.getMinutes();return {txt:(h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM'),say:timeWords(h*60+m)}}
 window.paintTiles=function(){const u=window.bubbleLockedUntil?window.bubbleLockedUntil():0;[['tgame','tgback','Bubble pop'],['tcol','tcback','Colours'],['tdraw','tdback','Colouring'],['tlet','tlback','Letters'],['twords','twback','Words']].forEach(([id,bid,nm])=>{const t=$(id);t.classList.toggle('off',!!u);$(bid).textContent=u?'Back at '+backAt(u).txt:'';t.setAttribute('aria-label',u?nm+' is resting until '+backAt(u).txt:nm)})};
@@ -1819,6 +1811,10 @@ html.wdsun #wdnx{display:block!important;margin:1.2vh 0 0;font-size:2.2vh!import
 #dlg .eclash button{min-height:40px;font-size:15px;background:#FFFDF7;border-color:#F6C77D}
 .edpanel>*{flex-shrink:0}
 .sclash{background:#FFF4E0;border:2px solid #F6C77D;border-radius:12px;padding:8px 12px;color:#6B3E07;font-family:'Nunito',sans-serif;font-size:15px}
+.glim{margin-top:16px;padding-top:14px;border-top:2px solid #EFE5D8}
+.glim h3{margin:0;font-family:'Fredoka',sans-serif;font-size:20px;color:#2F2621}
+.glimp{margin:2px 0 0}
+#lstat{margin:12px 0 0}#glock{margin:4px 0 0}
 </style>
 </body>
 </html>
