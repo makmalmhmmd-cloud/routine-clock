@@ -533,8 +533,6 @@ img,svg{-webkit-user-drag:none}
     <select class="f" id="adur"></select>
     <label class="lbl" for="aname">Name <span style="font-weight:400;opacity:.7">(up to 24 letters)</span></label>
     <input class="f" id="aname" placeholder="e.g. Snack time" maxlength="24">
-    <span class="lbl">Colour</span>
-    <div class="sw" id="asw"></div>
     <div id="aprev"><span id="apic"></span><span id="anm"></span></div>
     <p id="amsg"></p>
     <div class="acts foot"><span class="sp"></span><button type="button" id="acancel">Cancel</button><button type="button" class="go" id="asave">Add to routine</button></div>
@@ -690,7 +688,6 @@ function edPanel(){const P=$('edp'),r=sel;if(!r){P.innerHTML='<p class="ehint">N
    '<div class="eg2"><label class="el">Starts at<span class="t3" id="etime">'+timeSel(r.t)+'</span></label><label class="el">Name<input id="ename" maxlength="24" value="'+esc(r.n)+'" placeholder="e.g. Bath time"></label></div>'+
    '<span class="el">Lasts</span><div class="echips">'+(rest?'<span class="enote">Sleep and nap always last until the next activity.</span>':LASTS.map(x=>'<button type="button" data-d="'+x[0]+'" aria-pressed="'+((+r.d||0)===x[0])+'">'+x[1]+'</button>').join('')+(LASTS.some(x=>x[0]===(+r.d||0))?'':'<button type="button" data-d="'+(+r.d)+'" aria-pressed="true">'+durLbl(r.d)+'</button>'))+'</div>'+
    '<div class="esteps"><span><b>Steps:</b> '+(st||'None yet. Add a picture checklist she can tick off.')+'</span><button type="button" id="esteps">'+(st?'Edit steps':'Add steps')+'</button></div>'+
-   '<span class="el">Colour</span><div class="esw">'+SW.map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" aria-pressed="'+(c.toLowerCase()===String(r.c).toLowerCase())+'" aria-label="Colour '+c+'"></button>').join('')+'</div>'+
    '<span class="el">Picture</span><div class="epics">'+pics.map(e=>'<button type="button" data-e="'+esc(e)+'" aria-pressed="'+(e===r.e)+'" aria-label="Picture '+esc(e)+'">'+esc(e)+'</button>').join('')+'</div>'+
    '<button type="button" class="edel" id="edel">Delete '+esc(r.n||'this activity')+'</button>'}
 function edUndo(msg,fn){undoFn=fn;$('edundo').innerHTML=esc(msg)+(fn?' <button type="button" id="eundo">Undo</button>':'');$('edundo').classList.add('show');clearTimeout(undoT);undoT=setTimeout(()=>{$('edundo').classList.remove('show');undoFn=null},9000)}
@@ -706,13 +703,12 @@ function openDlg(){sel=null;armed='';$('edundo').classList.remove('show');all={w
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;sel=null;armed='';rows()});
 function closeDlg(){$('dlg').classList.remove('open')}
 $('rows').addEventListener('click',ev=>{const r=ev.target.closest('.erow');if(r){sel=draft[+r.dataset.i];edList();edPanel();$('edp').scrollTop=0;return}
-  if(ev.target.closest('#eadd')){const last=draft[draft.length-1],m=last?Math.min(23*60,mins(last.t)+60):12*60,it={t:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),e:'⭐',n:'',c:SW[0],d:0};draft.push(it);draft.sort((x,y)=>mins(x.t)-mins(y.t));sel=it;rows();const n=$('ename');if(n)n.focus()}});
+  if(ev.target.closest('#eadd')){const last=draft[draft.length-1],m=last?Math.min(23*60,mins(last.t)+60):12*60,it={t:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),e:'⭐',n:'',c:autoC('⭐'),d:0};draft.push(it);draft.sort((x,y)=>mins(x.t)-mins(y.t));sel=it;rows();const n=$('ename');if(n)n.focus()}});
 $('edp').addEventListener('input',ev=>{if(ev.target.id==='ename'&&sel){sel.n=ev.target.value;$('eh').textContent=sel.n||'New activity';edList()}});
 $('edp').addEventListener('change',ev=>{if(!sel||!ev.target.dataset.p)return;const q=k=>$('etime').querySelector('[data-p='+k+']').value;const h=(+q('h'))%12+(q('a')==='PM'?12:0);sel.t=String(h).padStart(2,'0')+':'+String(+q('m')).padStart(2,'0');draft.sort((x,y)=>mins(x.t)-mins(y.t));edList()});
 $('edp').addEventListener('click',ev=>{if(!sel)return;const t=ev.target;let b;
   if((b=t.closest('[data-d]'))){sel.d=+b.dataset.d;edPanel();edList();return}
-  if((b=t.closest('[data-e]'))){sel.e=b.dataset.e;edPanel();edList();return}
-  if((b=t.closest('[data-c]'))){sel.c=b.dataset.c;edPanel();edList();return}
+  if((b=t.closest('[data-e]'))){sel.e=b.dataset.e;sel.c=autoC(sel.e);edPanel();edList();return}
   if(t.closest('#esteps')){openSteps(sel);return}
   if(t.closest('#edel')){const it=sel,tb=tab,i=draft.indexOf(it);draft.splice(i,1);sel=draft[Math.min(i,draft.length-1)]||null;rows();
     edUndo((it.n||'Activity')+' deleted',()=>{all[tb].push(it);all[tb].sort((x,y)=>mins(x.t)-mins(y.t));tab=tb;sel=it;rows()})}});
@@ -744,6 +740,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeDlg();closeA
 const ICONS=['☀️','🥣','🎒','🏫','🌈','🧸','🛝','🧩','🎨','🎵','⚽','🌳','🚗','🍎','🍪','🥛','🍛','🍽️','😴','🛁','🚿','🪥','👕','📖','📺','🧹','🙏','🎂','🌙'];
 const SW=['#FFB3C6','#F7B2AD','#FFCBA4','#FFD6A5','#FFF1A8','#BDE3D4','#A8D8C9','#A7D3E8','#C8B6E2','#D5B8E8','#6B4E8A'];
 let A={};
+const autoC=e=>{const i=ICONS.indexOf(e),k=i>=0?i:String(e||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0);return SW[k%(SW.length-1)]};
 function paint(){
   document.querySelectorAll('#adays button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===A.d));
   document.querySelectorAll('#aicons button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===A.e));
@@ -752,15 +749,13 @@ function paint(){
   $('aprev').style.background=A.c;$('aprev').style.color=inkFor(A.c);
 }
 $('aicons').innerHTML=ICONS.map(e=>`<button type="button" aria-label="${e}">${e}</button>`).join('');
-$('asw').innerHTML=SW.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');
-$('aicons').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){A.e=b.textContent;paint()}});
-$('asw').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){A.c=b.dataset.c;paint()}});
+$('aicons').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){A.e=b.textContent;A.c=autoC(A.e);paint()}});
 $('adays').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){A.d=b.dataset.d;paint()}});
 $('aname').addEventListener('input',paint);
 $('adur').innerHTML=durOpts(0);
 $('ah').innerHTML=Array.from({length:12},(_,i)=>`<option>${i+1}</option>`).join('');
 $('am').innerHTML=Array.from({length:12},(_,i)=>`<option>${String(i*5).padStart(2,'0')}</option>`).join('');
-function openAdd(){A={d:'both',e:'⭐',c:SW[0]};A.e=ICONS[12];$('aname').value='';$('amsg').textContent='';
+function openAdd(){A={d:'both',e:'⭐',c:SW[0]};A.e=ICONS[12];A.c=autoC(A.e);$('aname').value='';$('amsg').textContent='';
   const h=Math.min(23,new Date().getHours()+1);$('ah').value=String(h%12||12);$('am').value='00';$('adur').value='0';$('ap').value=h<12?'AM':'PM';
   paint();$('adlg').classList.add('open');$('adlg').querySelector('.box').scrollTop=0}
 function closeAdd(){$('adlg').classList.remove('open')}
